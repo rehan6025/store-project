@@ -1,4 +1,5 @@
 export type {
+  BuilderPageMode,
   CategoryId,
   CategoryMeta,
   LibraryComponent,

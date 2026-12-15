@@ -1,7 +1,13 @@
-import { selectNodes, selectSelectedId, useBuilderStore } from "../../store";
+import {
+  selectActivePage,
+  selectNodes,
+  selectSelectedId,
+  useBuilderStore,
+} from "../../store";
 import { CanvasItem } from "./CanvasItem";
 
 export function BuilderCanvas() {
+  const activePage = useBuilderStore(selectActivePage);
   const nodes = useBuilderStore(selectNodes);
   const selectedId = useBuilderStore(selectSelectedId);
   const select = useBuilderStore((state) => state.select);
@@ -10,9 +16,13 @@ export function BuilderCanvas() {
   const remove = useBuilderStore((state) => state.remove);
   const updateText = useBuilderStore((state) => state.updateText);
 
+  const isProductPage = activePage === "product";
+
   return (
     <main
-      aria-label="Website preview canvas"
+      aria-label={
+        isProductPage ? "Product page preview canvas" : "Website preview canvas"
+      }
       onClick={() => select(null)}
       className="flex-1 overflow-y-auto bg-gray-100/70 p-6 md:p-10"
     >
@@ -33,13 +43,17 @@ export function BuilderCanvas() {
             </svg>
           </div>
           <p className="mb-2 text-xs font-medium uppercase tracking-widest text-gray-400">
-            No Sections Yet
+            {isProductPage ? "No Product Sections Yet" : "No Sections Yet"}
           </p>
           <h2 className="text-xl font-semibold tracking-tight text-gray-900">
-            Start building your website
+            {isProductPage
+              ? "Start designing your product page"
+              : "Start building your website"}
           </h2>
           <p className="mt-2 max-w-sm text-sm text-gray-400">
-            Pick a component from the sidebar on the left to add it to your page.
+            {isProductPage
+              ? "Pick a product component from the sidebar on the left to assemble your product page."
+              : "Pick a component from the sidebar on the left to add it to your page."}
           </p>
         </div>
       ) : (

@@ -1,6 +1,15 @@
 import type { ComponentType } from "react";
 
-export type CategoryId = "navbar" | "hero" | "product-section" | "footer";
+export type BuilderPageMode = "site" | "product";
+
+export type CategoryId =
+  | "navbar"
+  | "hero"
+  | "product-section"
+  | "product-overview"
+  | "product-details"
+  | "product-social"
+  | "footer";
 
 export type NodeContent = Record<string, string>;
 
@@ -8,6 +17,7 @@ export interface CategoryMeta {
   id: CategoryId;
   label: string;
   singleton: boolean;
+  pages: readonly BuilderPageMode[];
 }
 
 export interface LibraryComponentProps {

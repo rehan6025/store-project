@@ -1,4 +1,9 @@
-import type { CategoryId, CategoryMeta, LibraryComponent } from "../types";
+import type {
+  BuilderPageMode,
+  CategoryId,
+  CategoryMeta,
+  LibraryComponent,
+} from "../types";
 import { CATEGORIES } from "./categories";
 import { COMPONENTS_BY_CATEGORY, LIBRARY_COMPONENTS } from "./registry";
 
@@ -11,6 +16,10 @@ const COMPONENT_MAP = new Map<string, LibraryComponent>(
 );
 
 export { CATEGORIES, COMPONENTS_BY_CATEGORY, LIBRARY_COMPONENTS };
+
+export function getCategoriesForPage(page: BuilderPageMode): CategoryMeta[] {
+  return CATEGORIES.filter((category) => category.pages.includes(page));
+}
 
 export function getCategoryById(id: CategoryId): CategoryMeta | undefined {
   return CATEGORY_MAP.get(id);

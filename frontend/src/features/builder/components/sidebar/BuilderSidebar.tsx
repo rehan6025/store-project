@@ -1,15 +1,21 @@
 import { useState } from "react";
-import { CATEGORIES, getComponentsByCategory } from "../../library";
-import { useBuilderStore } from "../../store";
+import { getCategoriesForPage, getComponentsByCategory } from "../../library";
+import { selectActivePage, useBuilderStore } from "../../store";
 import type { CategoryId } from "../../types";
 import { CategoryAccordion } from "./CategoryAccordion";
 
 export function BuilderSidebar() {
+  const activePage = useBuilderStore(selectActivePage);
   const addComponent = useBuilderStore((state) => state.addComponent);
+  const categories = getCategoriesForPage(activePage);
+
   const [openCategories, setOpenCategories] = useState<Record<CategoryId, boolean>>({
     navbar: true,
     hero: false,
     "product-section": false,
+    "product-overview": true,
+    "product-details": false,
+    "product-social": false,
     footer: false,
   });
 
@@ -22,23 +28,29 @@ export function BuilderSidebar() {
 
   return (
     <aside
-      aria-label="Component library"
+      aria-label={
+        activePage === "product"
+          ? "Product page component library"
+          : "Site component library"
+      }
       className="flex w-72 shrink-0 flex-col border-r border-gray-200 bg-white"
     >
       <div className="border-b border-gray-200 px-4 py-4">
         <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400">
-          Components
+          {activePage === "product" ? "Product Components" : "Components"}
         </p>
         <h2 className="mt-1 text-sm font-semibold tracking-tight text-gray-900">
-          Page Sections
+          {activePage === "product" ? "Product Page Sections" : "Page Sections"}
         </h2>
         <p className="mt-1 text-xs text-gray-400">
-          Click a section below to add it to your site canvas.
+          {activePage === "product"
+            ? "Click a section below to design your product page."
+            : "Click a section below to add it to your site canvas."}
         </p>
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        {CATEGORIES.map((category) => (
+        {categories.map((category) => (
           <CategoryAccordion
             key={category.id}
             category={category}
