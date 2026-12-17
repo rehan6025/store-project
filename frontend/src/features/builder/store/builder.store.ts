@@ -1,16 +1,7 @@
 import { create } from "zustand";
-import {
-  getComponentById,
-  getComponentCategory,
-  isCategorySingleton,
-} from "../library";
+import { getComponentById, getComponentCategory, isCategorySingleton } from "../library";
 import type { BuilderPageMode, CanvasNode } from "../types";
-import {
-  addOrReplace,
-  moveNode,
-  removeNode,
-  updateNodeText,
-} from "../utils/canvas.utils";
+import { addOrReplace, moveNode, removeNode, updateNodeText } from "../utils/canvas.utils";
 import { createNodeId } from "../utils/id";
 
 const DRAFT_STORAGE_KEY = "storeplatform.builder.draft";
@@ -52,9 +43,7 @@ function loadDraft(): SavedBuilderDraft {
     const record = parsed as Partial<SavedBuilderDraft>;
     return {
       siteNodes: isCanvasNodeArray(record.siteNodes) ? record.siteNodes : [],
-      productNodes: isCanvasNodeArray(record.productNodes)
-        ? record.productNodes
-        : [],
+      productNodes: isCanvasNodeArray(record.productNodes) ? record.productNodes : [],
       savedAt: typeof record.savedAt === "string" ? record.savedAt : null,
     };
   } catch {
@@ -70,12 +59,7 @@ export interface BuilderState {
   lastSavedAt: string | null;
   setActivePage: (page: BuilderPageMode) => void;
   addComponent: (componentId: string, page?: BuilderPageMode) => void;
-  updateText: (
-    nodeId: string,
-    key: string,
-    value: string,
-    page?: BuilderPageMode,
-  ) => void;
+  updateText: (nodeId: string, key: string, value: string, page?: BuilderPageMode) => void;
   moveUp: (id: string, page?: BuilderPageMode) => void;
   moveDown: (id: string, page?: BuilderPageMode) => void;
   select: (id: string | null) => void;
@@ -105,9 +89,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   lastSavedAt: initialDraft.savedAt,
 
   setActivePage: (page) =>
-    set((state) =>
-      state.activePage === page ? state : { activePage: page, selectedId: null },
-    ),
+    set((state) => (state.activePage === page ? state : { activePage: page, selectedId: null })),
 
   addComponent: (componentId, page) => {
     const definition = getComponentById(componentId);
@@ -135,20 +117,14 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
 
   updateText: (nodeId, key, value, page) =>
     set((state) =>
-      updateTargetNodes(state, page, (nodes) =>
-        updateNodeText(nodes, nodeId, key, value),
-      ),
+      updateTargetNodes(state, page, (nodes) => updateNodeText(nodes, nodeId, key, value)),
     ),
 
   moveUp: (id, page) =>
-    set((state) =>
-      updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "up")),
-    ),
+    set((state) => updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "up"))),
 
   moveDown: (id, page) =>
-    set((state) =>
-      updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "down")),
-    ),
+    set((state) => updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "down"))),
 
   select: (id) => set({ selectedId: id }),
 

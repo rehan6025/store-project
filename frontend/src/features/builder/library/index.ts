@@ -1,9 +1,4 @@
-import type {
-  BuilderPageMode,
-  CategoryId,
-  CategoryMeta,
-  LibraryComponent,
-} from "../types";
+import type { BuilderPageMode, CategoryId, CategoryMeta, LibraryComponent } from "../types";
 import { CATEGORIES } from "./categories";
 import { COMPONENTS_BY_CATEGORY, LIBRARY_COMPONENTS } from "./registry";
 

@@ -18,7 +18,7 @@ export function ProductRelated({ content, onEdit }: LibraryComponentProps) {
               value={content.eyebrow ?? ""}
               onChange={(val) => onEdit("eyebrow", val)}
               ariaLabel="Related products eyebrow"
-              className="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="mb-2 inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <EditableText
               as="h2"
@@ -50,7 +50,15 @@ export function ProductRelated({ content, onEdit }: LibraryComponentProps) {
                     fill="none"
                     className="h-12 w-12 text-gray-300"
                   >
-                    <rect x="12" y="14" width="48" height="44" rx="6" stroke="currentColor" strokeWidth="1.75" />
+                    <rect
+                      x="12"
+                      y="14"
+                      width="48"
+                      height="44"
+                      rx="6"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                    />
                     <circle cx="36" cy="36" r="10" className="fill-gray-200" />
                   </svg>
                 </div>
@@ -58,7 +66,7 @@ export function ProductRelated({ content, onEdit }: LibraryComponentProps) {
                   value={content[`${prefix}Tag`] ?? ""}
                   onChange={(val) => onEdit(`${prefix}Tag`, val)}
                   ariaLabel={`${label} tag`}
-                  className="inline-block rounded bg-gray-100 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-600"
+                  className="inline-block rounded bg-gray-100 px-2 py-0.5 text-[10px] font-medium tracking-wider text-gray-600 uppercase"
                 />
                 <EditableText
                   as="h3"

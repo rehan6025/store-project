@@ -22,7 +22,7 @@ export function ThemeProvider({ theme, children }: ThemeProviderProps) {
         backgroundColor: "var(--color-background)",
         color: "var(--color-text)",
       }}
-      className="font-[var(--font-body)] min-h-screen"
+      className="min-h-screen font-[var(--font-body)]"
     >
       {children}
     </div>

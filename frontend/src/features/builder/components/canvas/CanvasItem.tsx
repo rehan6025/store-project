@@ -47,7 +47,7 @@ export function CanvasItem({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 ring-2 ring-inset ring-gray-900"
+            className="pointer-events-none absolute inset-0 z-10 ring-2 ring-gray-900 ring-inset"
           />
           <MoveControls
             label={name}
@@ -61,7 +61,7 @@ export function CanvasItem({
       ) : (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-10 transition ring-1 ring-inset ring-transparent group-hover:ring-gray-300"
+          className="pointer-events-none absolute inset-0 z-10 ring-1 ring-transparent transition ring-inset group-hover:ring-gray-300"
         />
       )}
     </div>

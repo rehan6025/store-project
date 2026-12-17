@@ -4,32 +4,20 @@ import { BuilderHeader } from "./components/BuilderHeader";
 import { BuilderCanvas } from "./components/canvas/BuilderCanvas";
 import { BuilderSidebar } from "./components/sidebar/BuilderSidebar";
 import { useKeyboardMove } from "./hooks/useKeyboardMove";
-import {
-  selectActivePage,
-  selectHasSiteNodes,
-  useBuilderStore,
-} from "./store";
+import { selectActivePage, selectHasSiteNodes, useBuilderStore } from "./store";
 import type { BuilderPageMode, CanvasNode } from "./types";
 
 export interface BuilderPageProps {
   mode?: BuilderPageMode;
   onCreateProductPage?: () => void;
-  onSaveAndExit?: (design: {
-    siteNodes: CanvasNode[];
-    productNodes: CanvasNode[];
-  }) => void;
+  onSaveAndExit?: (design: { siteNodes: CanvasNode[]; productNodes: CanvasNode[] }) => void;
 }
 
 interface BuilderShellProps extends BuilderPageProps {
   onNavigate?: (to: string) => void;
 }
 
-function BuilderShell({
-  mode,
-  onCreateProductPage,
-  onSaveAndExit,
-  onNavigate,
-}: BuilderShellProps) {
+function BuilderShell({ mode, onCreateProductPage, onSaveAndExit, onNavigate }: BuilderShellProps) {
   const storeActivePage = useBuilderStore(selectActivePage);
   const activePage = mode ?? storeActivePage;
   const hasSiteNodes = useBuilderStore(selectHasSiteNodes);

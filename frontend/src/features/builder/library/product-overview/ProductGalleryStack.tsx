@@ -23,7 +23,14 @@ export function ProductGalleryStack({ content, onEdit }: LibraryComponentProps) 
                 stroke="currentColor"
                 strokeWidth="1.5"
               />
-              <circle cx="96" cy="80" r="32" className="fill-gray-100" stroke="currentColor" strokeWidth="1.5" />
+              <circle
+                cx="96"
+                cy="80"
+                r="32"
+                className="fill-gray-100"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
               <rect x="148" y="54" width="68" height="10" rx="4" className="fill-gray-900" />
               <rect x="148" y="74" width="52" height="7" rx="3" className="fill-gray-300" />
               <rect x="148" y="96" width="44" height="16" rx="4" className="fill-gray-900" />
@@ -36,7 +43,15 @@ export function ProductGalleryStack({ content, onEdit }: LibraryComponentProps) 
               fill="none"
               className="h-28 w-28 text-gray-300"
             >
-              <rect x="18" y="16" width="84" height="108" rx="8" stroke="currentColor" strokeWidth="1.5" />
+              <rect
+                x="18"
+                y="16"
+                width="84"
+                height="108"
+                rx="8"
+                stroke="currentColor"
+                strokeWidth="1.5"
+              />
               <circle cx="60" cy="60" r="22" className="fill-gray-200" />
               <rect x="34" y="96" width="52" height="8" rx="3" className="fill-gray-300" />
             </svg>
@@ -50,7 +65,7 @@ export function ProductGalleryStack({ content, onEdit }: LibraryComponentProps) 
               value={content.eyebrow ?? ""}
               onChange={(val) => onEdit("eyebrow", val)}
               ariaLabel="Product gallery eyebrow"
-              className="inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <EditableText
               as="h1"

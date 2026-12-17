@@ -32,14 +32,12 @@ export function BuilderSidebar({ activePage }: BuilderSidebarProps) {
   return (
     <aside
       aria-label={
-        activePage === "product"
-          ? "Product page component library"
-          : "Site component library"
+        activePage === "product" ? "Product page component library" : "Site component library"
       }
       className="flex w-72 shrink-0 flex-col border-r border-gray-200 bg-white"
     >
       <div className="border-b border-gray-200 px-4 py-4">
-        <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400">
+        <p className="text-[11px] font-medium tracking-widest text-gray-400 uppercase">
           {activePage === "product" ? "Product Components" : "Components"}
         </p>
         <h2 className="mt-1 text-sm font-semibold tracking-tight text-gray-900">
@@ -60,9 +58,7 @@ export function BuilderSidebar({ activePage }: BuilderSidebarProps) {
             components={getComponentsByCategory(category.id)}
             isOpen={openCategories[category.id]}
             onToggle={() => handleToggle(category.id)}
-            onSelectComponent={(componentId) =>
-              addComponent(componentId, activePage)
-            }
+            onSelectComponent={(componentId) => addComponent(componentId, activePage)}
           />
         ))}
       </div>

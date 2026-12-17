@@ -35,9 +35,7 @@ export function useStoreSchema(storeId: string): UseStoreSchemaResult {
       .catch(
         (err) =>
           !cancelled &&
-          setError(
-            err instanceof Error ? err.message : "Failed to load store schema",
-          ),
+          setError(err instanceof Error ? err.message : "Failed to load store schema"),
       )
       .finally(() => !cancelled && setLoading(false));
 

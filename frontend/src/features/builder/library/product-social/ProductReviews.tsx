@@ -18,7 +18,7 @@ export function ProductReviews({ content, onEdit }: LibraryComponentProps) {
               value={content.eyebrow ?? ""}
               onChange={(val) => onEdit("eyebrow", val)}
               ariaLabel="Reviews eyebrow"
-              className="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="mb-2 inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <EditableText
               as="h2"

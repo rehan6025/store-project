@@ -18,7 +18,7 @@ export function ProductGrid({ content, onEdit }: LibraryComponentProps) {
               value={content.eyebrow ?? ""}
               onChange={(val) => onEdit("eyebrow", val)}
               ariaLabel="Product grid eyebrow"
-              className="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="mb-2 inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <EditableText
               as="h2"
@@ -76,7 +76,7 @@ export function ProductGrid({ content, onEdit }: LibraryComponentProps) {
                     </svg>
                   </div>
 
-                  <span className="inline-block rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-gray-600">
+                  <span className="inline-block rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium tracking-wider text-gray-600 uppercase">
                     <EditableText
                       value={content[tagKey] ?? ""}
                       onChange={(val) => onEdit(tagKey, val)}

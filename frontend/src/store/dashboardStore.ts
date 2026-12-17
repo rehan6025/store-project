@@ -34,7 +34,10 @@ export const useDashboardStore = create<DashboardState>((set) => ({
       const newStore: UserStore = {
         id: `store_${Date.now()}`,
         name: input.name.trim(),
-        slug: input.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+        slug: input.slug
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, "-"),
         plan: input.plan,
         allowsDelivery: input.allowsDelivery,
         allowsPickup: input.allowsPickup,
@@ -58,7 +61,10 @@ export const useDashboardStore = create<DashboardState>((set) => ({
           name: updates.name !== undefined ? updates.name.trim() : store.name,
           slug:
             updates.slug !== undefined
-              ? updates.slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-")
+              ? updates.slug
+                  .trim()
+                  .toLowerCase()
+                  .replace(/[^a-z0-9-]/g, "-")
               : store.slug,
         };
       });

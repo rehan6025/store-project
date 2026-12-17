@@ -21,7 +21,10 @@ export function FooterSimple({ content, onEdit }: LibraryComponentProps) {
           />
         </div>
 
-        <nav aria-label="Footer links" className="flex flex-wrap items-center gap-6 text-xs text-gray-600">
+        <nav
+          aria-label="Footer links"
+          className="flex flex-wrap items-center gap-6 text-xs text-gray-600"
+        >
           <EditableText
             value={content.link1 ?? ""}
             onChange={(val) => onEdit("link1", val)}

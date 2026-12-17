@@ -91,7 +91,7 @@ export function EditableText({
       onBlur={handleBlur}
       onPaste={handlePaste}
       onKeyDown={handleKeyDown}
-      className={`min-w-[1ch] rounded-sm outline-none transition-shadow cursor-text focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)] ${className}`}
+      className={`min-w-[1ch] cursor-text rounded-sm transition-shadow outline-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)] focus:ring-2 focus:ring-gray-400 focus:ring-offset-1 ${className}`}
     />
   );
 }

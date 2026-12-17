@@ -11,7 +11,7 @@ export function HeroSplit({ content, onEdit }: LibraryComponentProps) {
             value={content.eyebrow ?? ""}
             onChange={(val) => onEdit("eyebrow", val)}
             ariaLabel="Hero split eyebrow"
-            className="mb-3 inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+            className="mb-3 inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
           />
 
           <EditableText
@@ -44,7 +44,7 @@ export function HeroSplit({ content, onEdit }: LibraryComponentProps) {
               value={content.note ?? ""}
               onChange={(val) => onEdit("note", val)}
               ariaLabel="Hero split note"
-              className="text-xs font-mono text-gray-400"
+              className="font-mono text-xs text-gray-400"
             />
           </div>
         </div>

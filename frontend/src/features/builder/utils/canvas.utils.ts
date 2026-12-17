@@ -46,14 +46,10 @@ export function addOrReplace(
   const { category, singleton, getCategory } = options;
 
   if (singleton) {
-    const existingIndex = nodes.findIndex(
-      (node) => getCategory(node.componentId) === category,
-    );
+    const existingIndex = nodes.findIndex((node) => getCategory(node.componentId) === category);
 
     if (existingIndex !== -1) {
-      const replaced = nodes.map((node, index) =>
-        index === existingIndex ? newNode : node,
-      );
+      const replaced = nodes.map((node, index) => (index === existingIndex ? newNode : node));
       return normalizePinnedOrder(replaced, getCategory);
     }
   }
@@ -64,11 +60,7 @@ export function addOrReplace(
 /**
  * Moves a node one position up or down. Returns the original array reference if no move occurs.
  */
-export function moveNode(
-  nodes: CanvasNode[],
-  id: string,
-  direction: MoveDirection,
-): CanvasNode[] {
+export function moveNode(nodes: CanvasNode[], id: string, direction: MoveDirection): CanvasNode[] {
   const index = nodes.findIndex((node) => node.id === id);
   if (index === -1) return nodes;
 

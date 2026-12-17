@@ -20,7 +20,7 @@ export function MoveControls({
       role="toolbar"
       aria-label={`${label} controls`}
       onClick={(event) => event.stopPropagation()}
-      className="absolute right-2 top-2 z-20 flex items-center gap-1 rounded-md border border-gray-400 bg-white p-1 shadow-md"
+      className="absolute top-2 right-2 z-20 flex items-center gap-1 rounded-md border border-gray-400 bg-white p-1 shadow-md"
     >
       <span className="px-2 text-[11px] font-medium text-gray-600">{label}</span>
 
@@ -29,7 +29,7 @@ export function MoveControls({
         aria-label="Move component up"
         disabled={!canMoveUp}
         onClick={onMoveUp}
-        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-900"
+        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-900"
       >
         <svg
           aria-hidden="true"
@@ -48,7 +48,7 @@ export function MoveControls({
         aria-label="Move component down"
         disabled={!canMoveDown}
         onClick={onMoveDown}
-        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-gray-400 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-900"
+        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:outline-none disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:border-gray-200 disabled:hover:bg-white disabled:hover:text-gray-900"
       >
         <svg
           aria-hidden="true"
@@ -66,7 +66,7 @@ export function MoveControls({
         type="button"
         aria-label="Remove component"
         onClick={onRemove}
-        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-red-500 transition hover:border-red-500 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-gray-400"
+        className="flex h-7 w-7 items-center justify-center rounded border border-gray-200 bg-white text-red-500 transition hover:border-red-500 hover:bg-red-50 focus:ring-2 focus:ring-gray-400 focus:outline-none"
       >
         <svg
           aria-hidden="true"
@@ -76,11 +76,7 @@ export function MoveControls({
           strokeWidth="1.75"
           className="h-3.5 w-3.5"
         >
-          <path
-            d="M6 6l8 8M14 6l-8 8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <path d="M6 6l8 8M14 6l-8 8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
     </div>

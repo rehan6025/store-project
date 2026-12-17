@@ -6,16 +6,11 @@ interface SectionRendererProps {
 }
 
 export function SectionRenderer({ section }: SectionRendererProps) {
-  const Component = sectionRegistry[section.type] as
-    | React.ComponentType<any>
-    | undefined;
+  const Component = sectionRegistry[section.type] as React.ComponentType<any> | undefined;
 
   if (!Component) {
     if (import.meta.env.DEV) {
-      console.warn(
-        `[renderer] Unknown section type: "${section.type}"`,
-        section,
-      );
+      console.warn(`[renderer] Unknown section type: "${section.type}"`, section);
     }
     return (
       <div>

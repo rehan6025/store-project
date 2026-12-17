@@ -11,7 +11,7 @@ export function ProductStory({ content, onEdit }: LibraryComponentProps) {
             value={content.eyebrow ?? ""}
             onChange={(val) => onEdit("eyebrow", val)}
             ariaLabel="Product story eyebrow"
-            className="inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+            className="inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
           />
           <EditableText
             as="h2"
@@ -70,11 +70,51 @@ export function ProductStory({ content, onEdit }: LibraryComponentProps) {
             fill="none"
             className="h-full w-full max-w-[220px] text-gray-400"
           >
-            <rect x="20" y="20" width="180" height="110" rx="8" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" />
-            <circle cx="80" cy="75" r="30" className="fill-gray-100" stroke="currentColor" strokeWidth="1.5" />
-            <line x1="124" y1="54" x2="180" y2="54" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <line x1="124" y1="72" x2="168" y2="72" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            <line x1="124" y1="90" x2="174" y2="90" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            <rect
+              x="20"
+              y="20"
+              width="180"
+              height="110"
+              rx="8"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeDasharray="4 4"
+            />
+            <circle
+              cx="80"
+              cy="75"
+              r="30"
+              className="fill-gray-100"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+            <line
+              x1="124"
+              y1="54"
+              x2="180"
+              y2="54"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="124"
+              y1="72"
+              x2="168"
+              y2="72"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="124"
+              y1="90"
+              x2="174"
+              y2="90"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
           </svg>
         </div>
       </div>

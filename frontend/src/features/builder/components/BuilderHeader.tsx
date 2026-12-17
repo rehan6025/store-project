@@ -31,7 +31,7 @@ export function BuilderHeader({
             <h1 className="text-base font-semibold tracking-tight text-gray-900">
               {isProductMode ? "Product Page Builder" : "Site Builder"}
             </h1>
-            <span className="rounded border border-gray-400 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+            <span className="rounded border border-gray-400 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-gray-400 uppercase">
               {isProductMode ? "Product Page" : "Main Site"}
             </span>
           </div>
@@ -44,7 +44,7 @@ export function BuilderHeader({
                 type="button"
                 aria-label="Back to Main Site"
                 onClick={onBackToMainSite}
-                className="rounded-md border border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                className="rounded-md border border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               >
                 ← Back to Main Site
               </button>
@@ -52,7 +52,7 @@ export function BuilderHeader({
                 type="button"
                 aria-label="Save and Exit"
                 onClick={onSaveAndExit}
-                className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               >
                 Save &amp; Exit
               </button>
@@ -64,7 +64,7 @@ export function BuilderHeader({
               aria-disabled={!hasSiteNodes}
               aria-label="Create Product Page"
               onClick={onCreateProductPage}
-              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400 disabled:hover:text-white"
+              className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400 disabled:hover:text-white"
             >
               Create Product Page
             </button>
