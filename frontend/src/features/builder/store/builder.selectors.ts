@@ -4,8 +4,14 @@ import type { BuilderPageMode, CanvasNode } from "../types";
 export const selectActivePage = (state: BuilderState): BuilderPageMode =>
   state.activePage;
 
+export const getNodesForPage = (
+  state: BuilderState,
+  page?: BuilderPageMode,
+): CanvasNode[] =>
+  (page ?? state.activePage) === "product" ? state.productNodes : state.siteNodes;
+
 export const selectNodes = (state: BuilderState): CanvasNode[] =>
-  state.activePage === "product" ? state.productNodes : state.siteNodes;
+  getNodesForPage(state);
 
 export const selectSelectedId = (state: BuilderState): string | null =>
   state.selectedId;

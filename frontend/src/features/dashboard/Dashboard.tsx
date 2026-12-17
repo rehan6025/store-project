@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { useDashboardStore, useAuthStore } from "../../store";
 import { StoreCard } from "./components/StoreCard";
 import { AddStoreCard } from "./components/AddStoreCard";
@@ -7,6 +9,7 @@ import { StoreDetailsModal } from "./components/StoreDetailsModal";
 
 
 export function Dashboard() {
+  const navigate = useNavigate();
   const {
     stores,
     searchQuery,
@@ -192,7 +195,10 @@ export function Dashboard() {
       <CreateStoreModal
         isOpen={isCreateModalOpen}
         onClose={() => setCreateModalOpen(false)}
-        onSubmit={addStore}
+        onSubmit={(input) => {
+          addStore(input);
+          void navigate(ROUTES.BUILDER);
+        }}
       />
 
       {/* Store Details Modal */}

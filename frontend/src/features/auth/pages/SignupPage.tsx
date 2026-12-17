@@ -1,7 +1,10 @@
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { passwordRules } from "../lib/passwordRules";
 import { useAuthStore } from "../../../store/authStore";
 
 export function SignupPage() {
+  const navigate = useNavigate();
   const {
     signupStep: step,
     name,
@@ -9,7 +12,6 @@ export function SignupPage() {
     signupEmail: email,
     signupPassword: password,
     otp,
-    isPasswordStrong,
     setSignupStep: setStep,
     setName,
     setOrganisationName,
@@ -26,13 +28,13 @@ export function SignupPage() {
 
   function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isPasswordStrong()) {
-      setStep("otp");
-    }
+    setStep("otp");
   }
 
   function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setStep("details");
+    void navigate(ROUTES.DASHBOARD);
   }
 
   function handlePrevious() {
@@ -55,12 +57,13 @@ export function SignupPage() {
             {step === "details" && "Tell us a little about yourself."}
             {step === "password" &&
               "Use a strong password to protect your account."}
-            {step === "otp" && `Enter the verification code sent to ${email}.`}
+            {step === "otp" &&
+              `Enter the verification code sent to ${email || "your email"}.`}
           </p>
         </div>
 
         {step === "details" && (
-          <form className="space-y-5" onSubmit={handleDetailsSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handleDetailsSubmit}>
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="name">
                 Name
@@ -71,7 +74,6 @@ export function SignupPage() {
                 name="name"
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Your name"
-                required
                 type="text"
                 value={name}
               />
@@ -90,7 +92,6 @@ export function SignupPage() {
                 name="organisationName"
                 onChange={(event) => setOrganisationName(event.target.value)}
                 placeholder="Your organisation"
-                required
                 type="text"
                 value={organisationName}
               />
@@ -109,7 +110,6 @@ export function SignupPage() {
                 name="email"
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                required
                 type="email"
                 value={email}
               />
@@ -125,7 +125,7 @@ export function SignupPage() {
         )}
 
         {step === "password" && (
-          <form className="space-y-5" onSubmit={handlePasswordSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handlePasswordSubmit}>
             <div>
               <label
                 className="mb-2 block text-sm font-medium"
@@ -139,8 +139,7 @@ export function SignupPage() {
                 id="signup-password"
                 name="password"
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter a strong password"
-                required
+                placeholder="Enter a password"
                 type="password"
                 value={password}
               />
@@ -164,8 +163,7 @@ export function SignupPage() {
             </ul>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
-              disabled={!isPasswordStrong()}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
               type="submit"
             >
               Continue
@@ -181,7 +179,7 @@ export function SignupPage() {
         )}
 
         {step === "otp" && (
-          <form className="space-y-5" onSubmit={handleOtpSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handleOtpSubmit}>
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="otp">
                 Verification code
@@ -196,17 +194,14 @@ export function SignupPage() {
                 onChange={(event) =>
                   setOtp(event.target.value.replace(/\D/g, ""))
                 }
-                pattern="[0-9]{6}"
                 placeholder="000000"
-                required
                 type="text"
                 value={otp}
               />
             </div>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
-              disabled={otp.length !== 6}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
               type="submit"
             >
               Verify email
@@ -225,6 +220,7 @@ export function SignupPage() {
           Already have an account?{" "}
           <button
             className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
+            onClick={() => void navigate(ROUTES.LOGIN)}
             type="button"
           >
             Log in

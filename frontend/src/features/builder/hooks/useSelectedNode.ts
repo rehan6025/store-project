@@ -1,16 +1,18 @@
 import {
-  selectNodes,
+  getNodesForPage,
   selectSelectedId,
-  selectSelectedNode,
-  selectSelectedNodeIndex,
   useBuilderStore,
 } from "../store";
+import type { BuilderPageMode } from "../types";
 
-export function useSelectedNode() {
-  const nodes = useBuilderStore(selectNodes);
+export function useSelectedNode(page?: BuilderPageMode) {
+  const nodes = useBuilderStore((state) => getNodesForPage(state, page));
   const selectedId = useBuilderStore(selectSelectedId);
-  const selectedNode = useBuilderStore(selectSelectedNode);
-  const selectedIndex = useBuilderStore(selectSelectedNodeIndex);
+
+  const selectedIndex = selectedId
+    ? nodes.findIndex((node) => node.id === selectedId)
+    : -1;
+  const selectedNode = selectedIndex !== -1 ? nodes[selectedIndex] : null;
 
   const canMoveUp = selectedIndex > 0;
   const canMoveDown = selectedIndex !== -1 && selectedIndex < nodes.length - 1;

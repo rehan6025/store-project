@@ -1,14 +1,17 @@
 import {
-  selectActivePage,
-  selectNodes,
+  getNodesForPage,
   selectSelectedId,
   useBuilderStore,
 } from "../../store";
+import type { BuilderPageMode } from "../../types";
 import { CanvasItem } from "./CanvasItem";
 
-export function BuilderCanvas() {
-  const activePage = useBuilderStore(selectActivePage);
-  const nodes = useBuilderStore(selectNodes);
+interface BuilderCanvasProps {
+  activePage: BuilderPageMode;
+}
+
+export function BuilderCanvas({ activePage }: BuilderCanvasProps) {
+  const nodes = useBuilderStore((state) => getNodesForPage(state, activePage));
   const selectedId = useBuilderStore(selectSelectedId);
   const select = useBuilderStore((state) => state.select);
   const moveUp = useBuilderStore((state) => state.moveUp);
@@ -69,10 +72,12 @@ export function BuilderCanvas() {
               canMoveUp={index > 0}
               canMoveDown={index < nodes.length - 1}
               onSelect={select}
-              onMoveUp={moveUp}
-              onMoveDown={moveDown}
-              onRemove={remove}
-              onUpdateText={updateText}
+              onMoveUp={(id) => moveUp(id, activePage)}
+              onMoveDown={(id) => moveDown(id, activePage)}
+              onRemove={(id) => remove(id, activePage)}
+              onUpdateText={(nodeId, key, value) =>
+                updateText(nodeId, key, value, activePage)
+              }
             />
           ))}
         </div>

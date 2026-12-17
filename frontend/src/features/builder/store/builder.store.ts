@@ -69,36 +69,36 @@ export interface BuilderState {
   selectedId: string | null;
   lastSavedAt: string | null;
   setActivePage: (page: BuilderPageMode) => void;
-  addComponent: (componentId: string) => void;
-  updateText: (nodeId: string, key: string, value: string) => void;
-  moveUp: (id: string) => void;
-  moveDown: (id: string) => void;
+  addComponent: (componentId: string, page?: BuilderPageMode) => void;
+  updateText: (
+    nodeId: string,
+    key: string,
+    value: string,
+    page?: BuilderPageMode,
+  ) => void;
+  moveUp: (id: string, page?: BuilderPageMode) => void;
+  moveDown: (id: string, page?: BuilderPageMode) => void;
   select: (id: string | null) => void;
-  remove: (id: string) => void;
+  remove: (id: string, page?: BuilderPageMode) => void;
   saveDraft: () => { siteNodes: CanvasNode[]; productNodes: CanvasNode[] };
-}
-
-function getInitialPageMode(): BuilderPageMode {
-  if (typeof window !== "undefined" && window.location.pathname.endsWith("/builder/product")) {
-    return "product";
-  }
-  return "site";
 }
 
 const initialDraft = loadDraft();
 
-function updateActiveNodes(
+function updateTargetNodes(
   state: BuilderState,
+  page: BuilderPageMode | undefined,
   updater: (nodes: CanvasNode[]) => CanvasNode[],
 ): Partial<BuilderState> {
-  if (state.activePage === "product") {
+  const targetPage = page ?? state.activePage;
+  if (targetPage === "product") {
     return { productNodes: updater(state.productNodes) };
   }
   return { siteNodes: updater(state.siteNodes) };
 }
 
 export const useBuilderStore = create<BuilderState>((set, get) => ({
-  activePage: getInitialPageMode(),
+  activePage: "site",
   siteNodes: initialDraft.siteNodes,
   productNodes: initialDraft.productNodes,
   selectedId: null,
@@ -109,7 +109,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       state.activePage === page ? state : { activePage: page, selectedId: null },
     ),
 
-  addComponent: (componentId) => {
+  addComponent: (componentId, page) => {
     const definition = getComponentById(componentId);
     if (!definition) return;
 
@@ -122,7 +122,7 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     const singleton = isCategorySingleton(definition.category);
 
     set((state) => ({
-      ...updateActiveNodes(state, (nodes) =>
+      ...updateTargetNodes(state, page, (nodes) =>
         addOrReplace(nodes, newNode, {
           category: definition.category,
           singleton,
@@ -133,26 +133,28 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     }));
   },
 
-  updateText: (nodeId, key, value) =>
+  updateText: (nodeId, key, value, page) =>
     set((state) =>
-      updateActiveNodes(state, (nodes) => updateNodeText(nodes, nodeId, key, value)),
+      updateTargetNodes(state, page, (nodes) =>
+        updateNodeText(nodes, nodeId, key, value),
+      ),
     ),
 
-  moveUp: (id) =>
+  moveUp: (id, page) =>
     set((state) =>
-      updateActiveNodes(state, (nodes) => moveNode(nodes, id, "up")),
+      updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "up")),
     ),
 
-  moveDown: (id) =>
+  moveDown: (id, page) =>
     set((state) =>
-      updateActiveNodes(state, (nodes) => moveNode(nodes, id, "down")),
+      updateTargetNodes(state, page, (nodes) => moveNode(nodes, id, "down")),
     ),
 
   select: (id) => set({ selectedId: id }),
 
-  remove: (id) =>
+  remove: (id, page) =>
     set((state) => ({
-      ...updateActiveNodes(state, (nodes) => removeNode(nodes, id)),
+      ...updateTargetNodes(state, page, (nodes) => removeNode(nodes, id)),
       selectedId: state.selectedId === id ? null : state.selectedId,
     })),
 

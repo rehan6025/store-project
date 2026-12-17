@@ -1,5 +1,5 @@
-import { useEffect } from "react";
 import { useInRouterContext, useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { BuilderHeader } from "./components/BuilderHeader";
 import { BuilderCanvas } from "./components/canvas/BuilderCanvas";
 import { BuilderSidebar } from "./components/sidebar/BuilderSidebar";
@@ -9,9 +9,10 @@ import {
   selectHasSiteNodes,
   useBuilderStore,
 } from "./store";
-import type { CanvasNode } from "./types";
+import type { BuilderPageMode, CanvasNode } from "./types";
 
 export interface BuilderPageProps {
+  mode?: BuilderPageMode;
   onCreateProductPage?: () => void;
   onSaveAndExit?: (design: {
     siteNodes: CanvasNode[];
@@ -24,44 +25,43 @@ interface BuilderShellProps extends BuilderPageProps {
 }
 
 function BuilderShell({
+  mode,
   onCreateProductPage,
   onSaveAndExit,
   onNavigate,
 }: BuilderShellProps) {
-  const activePage = useBuilderStore(selectActivePage);
+  const storeActivePage = useBuilderStore(selectActivePage);
+  const activePage = mode ?? storeActivePage;
   const hasSiteNodes = useBuilderStore(selectHasSiteNodes);
   const setActivePage = useBuilderStore((state) => state.setActivePage);
+  const select = useBuilderStore((state) => state.select);
   const saveDraft = useBuilderStore((state) => state.saveDraft);
 
-  useKeyboardMove();
-
-  useEffect(() => {
-    function handlePopState() {
-      const nextPage = window.location.pathname.endsWith("/builder/product")
-        ? "product"
-        : "site";
-      setActivePage(nextPage);
-    }
-
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, [setActivePage]);
+  useKeyboardMove(activePage);
 
   function handleCreateProductPage() {
-    setActivePage("product");
-    onNavigate?.("/builder/product");
+    select(null);
+    if (!mode) {
+      setActivePage("product");
+    }
+    onNavigate?.(ROUTES.BUILDER_PRODUCT);
     onCreateProductPage?.();
   }
 
   function handleBackToMainSite() {
-    setActivePage("site");
-    onNavigate?.("/builder");
+    select(null);
+    if (!mode) {
+      setActivePage("site");
+    }
+    onNavigate?.(ROUTES.BUILDER);
   }
 
   function handleSaveAndExit() {
     const draft = saveDraft();
+    select(null);
+    setActivePage("site");
     onSaveAndExit?.(draft);
-    onNavigate?.("/dashboard");
+    onNavigate?.(ROUTES.DASHBOARD);
   }
 
   return (
@@ -75,8 +75,8 @@ function BuilderShell({
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <BuilderSidebar />
-        <BuilderCanvas />
+        <BuilderSidebar activePage={activePage} />
+        <BuilderCanvas activePage={activePage} />
       </div>
     </div>
   );

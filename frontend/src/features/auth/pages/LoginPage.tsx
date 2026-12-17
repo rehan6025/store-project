@@ -1,8 +1,16 @@
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { useAuthStore } from "../../../store/authStore";
 
 export function LoginPage() {
+  const navigate = useNavigate();
   const { loginEmail, loginPassword, setLoginEmail, setLoginPassword } =
     useAuthStore();
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void navigate(ROUTES.DASHBOARD);
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-12 text-gray-900">
@@ -19,7 +27,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <form className="space-y-5">
+        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
           <div>
             <label className="mb-2 block text-sm font-medium" htmlFor="email">
               Email address
@@ -30,7 +38,6 @@ export function LoginPage() {
               name="email"
               onChange={(event) => setLoginEmail(event.target.value)}
               placeholder="you@example.com"
-              required
               type="email"
               value={loginEmail}
             />
@@ -54,7 +61,6 @@ export function LoginPage() {
               name="password"
               onChange={(event) => setLoginPassword(event.target.value)}
               placeholder="Enter your password"
-              required
               type="password"
               value={loginPassword}
             />
@@ -82,6 +88,7 @@ export function LoginPage() {
             New user?{" "}
             <button
               className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
+              onClick={() => void navigate(ROUTES.SIGNUP)}
               type="button"
             >
               Sign up

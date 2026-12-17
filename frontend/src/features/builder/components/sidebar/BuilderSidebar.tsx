@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { getCategoriesForPage, getComponentsByCategory } from "../../library";
-import { selectActivePage, useBuilderStore } from "../../store";
-import type { CategoryId } from "../../types";
+import { useBuilderStore } from "../../store";
+import type { BuilderPageMode, CategoryId } from "../../types";
 import { CategoryAccordion } from "./CategoryAccordion";
 
-export function BuilderSidebar() {
-  const activePage = useBuilderStore(selectActivePage);
+interface BuilderSidebarProps {
+  activePage: BuilderPageMode;
+}
+
+export function BuilderSidebar({ activePage }: BuilderSidebarProps) {
   const addComponent = useBuilderStore((state) => state.addComponent);
   const categories = getCategoriesForPage(activePage);
 
@@ -57,7 +60,9 @@ export function BuilderSidebar() {
             components={getComponentsByCategory(category.id)}
             isOpen={openCategories[category.id]}
             onToggle={() => handleToggle(category.id)}
-            onSelectComponent={addComponent}
+            onSelectComponent={(componentId) =>
+              addComponent(componentId, activePage)
+            }
           />
         ))}
       </div>
