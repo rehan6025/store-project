@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { ROUTES } from "@/app/routes/paths";
+import { useBuilderStore } from "@/features/builder/store";
 import { useDashboardStore, useAuthStore } from "../../store";
 import { StoreCard } from "./components/StoreCard";
 import { AddStoreCard } from "./components/AddStoreCard";
@@ -25,6 +26,7 @@ export function Dashboard() {
   } = useDashboardStore();
 
   const { name, organisationName } = useAuthStore();
+  const setActiveStore = useBuilderStore((state) => state.setActiveStore);
 
   const filteredStores = useMemo(() => {
     if (!searchQuery.trim()) return stores;
@@ -185,18 +187,33 @@ export function Dashboard() {
         isOpen={isCreateModalOpen}
         onClose={() => setCreateModalOpen(false)}
         onSubmit={(input) => {
-          addStore(input);
+          const newStore = addStore(input);
+          setActiveStore({
+            id: newStore.id,
+            name: newStore.name,
+            slug: newStore.slug,
+          });
           void navigate(ROUTES.BUILDER);
         }}
       />
 
       {/* Store Details Modal */}
       <StoreDetailsModal
+        key={selectedStore?.id ?? "closed"}
         store={selectedStore}
         isOpen={isDetailsModalOpen}
         onClose={() => setDetailsModalOpen(false)}
         onDelete={deleteStore}
         onUpdate={updateStore}
+        onEditSite={(store) => {
+          setDetailsModalOpen(false);
+          setActiveStore({
+            id: store.id,
+            name: store.name,
+            slug: store.slug,
+          });
+          void navigate(ROUTES.BUILDER);
+        }}
       />
     </div>
   );

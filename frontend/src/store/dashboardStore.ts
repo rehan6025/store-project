@@ -12,7 +12,7 @@ export interface DashboardState {
 
   // Actions
   setSearchQuery: (query: string) => void;
-  addStore: (input: CreateStoreInput) => void;
+  addStore: (input: CreateStoreInput) => UserStore;
   updateStore: (id: string, updates: UpdateStoreInput) => void;
   deleteStore: (id: string) => void;
   setSelectedStore: (store: UserStore | null) => void;
@@ -29,27 +29,27 @@ export const useDashboardStore = create<DashboardState>((set) => ({
 
   setSearchQuery: (query) => set({ searchQuery: query }),
 
-  addStore: (input) =>
-    set((state) => {
-      const newStore: UserStore = {
-        id: `store_${Date.now()}`,
-        name: input.name.trim(),
-        slug: input.slug
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9-]/g, "-"),
-        plan: input.plan,
-        allowsDelivery: input.allowsDelivery,
-        allowsPickup: input.allowsPickup,
-        productsCount: 0,
-        status: "active",
-        createdAt: new Date().toISOString().split("T")[0],
-      };
-      return {
-        stores: [newStore, ...state.stores],
-        isCreateModalOpen: false,
-      };
-    }),
+  addStore: (input) => {
+    const newStore: UserStore = {
+      id: `store_${Date.now()}`,
+      name: input.name.trim(),
+      slug: input.slug
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-"),
+      plan: input.plan,
+      allowsDelivery: input.allowsDelivery,
+      allowsPickup: input.allowsPickup,
+      productsCount: 0,
+      status: "active",
+      createdAt: new Date().toISOString().split("T")[0],
+    };
+    set((state) => ({
+      stores: [newStore, ...state.stores],
+      isCreateModalOpen: false,
+    }));
+    return newStore;
+  },
 
   updateStore: (id, updates) =>
     set((state) => {

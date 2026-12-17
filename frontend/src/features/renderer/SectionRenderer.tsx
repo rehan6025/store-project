@@ -6,18 +6,33 @@ interface SectionRendererProps {
 }
 
 export function SectionRenderer({ section }: SectionRendererProps) {
-  const Component = sectionRegistry[section.type] as React.ComponentType<any> | undefined;
-
-  if (!Component) {
-    if (import.meta.env.DEV) {
-      console.warn(`[renderer] Unknown section type: "${section.type}"`, section);
+  switch (section.type) {
+    case "hero": {
+      const Component = sectionRegistry.hero;
+      return <Component {...section.props} />;
     }
-    return (
-      <div>
-        Unsupported section type: <code>{section.type}</code>
-      </div>
-    );
+    case "product-grid": {
+      const Component = sectionRegistry["product-grid"];
+      return <Component {...section.props} />;
+    }
+    case "text-block": {
+      const Component = sectionRegistry["text-block"];
+      return <Component {...section.props} />;
+    }
+    case "footer": {
+      const Component = sectionRegistry.footer;
+      return <Component {...section.props} />;
+    }
+    default: {
+      const unknownSection = section as { type: string };
+      if (import.meta.env.DEV) {
+        console.warn(`[renderer] Unknown section type: "${unknownSection.type}"`, section);
+      }
+      return (
+        <div>
+          Unsupported section type: <code>{unknownSection.type}</code>
+        </div>
+      );
+    }
   }
-
-  return <Component {...section.props} />;
 }

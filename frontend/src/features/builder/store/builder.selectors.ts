@@ -1,5 +1,7 @@
-import type { BuilderState } from "./builder.store";
+import type { ActiveStoreMeta, BuilderState } from "./builder.store";
 import type { BuilderPageMode, CanvasNode } from "../types";
+
+export const selectActiveStore = (state: BuilderState): ActiveStoreMeta | null => state.activeStore;
 
 export const selectActivePage = (state: BuilderState): BuilderPageMode => state.activePage;
 

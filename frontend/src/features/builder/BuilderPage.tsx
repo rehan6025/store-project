@@ -4,7 +4,7 @@ import { BuilderHeader } from "./components/BuilderHeader";
 import { BuilderCanvas } from "./components/canvas/BuilderCanvas";
 import { BuilderSidebar } from "./components/sidebar/BuilderSidebar";
 import { useKeyboardMove } from "./hooks/useKeyboardMove";
-import { selectActivePage, selectHasSiteNodes, useBuilderStore } from "./store";
+import { selectActivePage, selectActiveStore, selectHasSiteNodes, useBuilderStore } from "./store";
 import type { BuilderPageMode, CanvasNode } from "./types";
 
 export interface BuilderPageProps {
@@ -19,6 +19,7 @@ interface BuilderShellProps extends BuilderPageProps {
 
 function BuilderShell({ mode, onCreateProductPage, onSaveAndExit, onNavigate }: BuilderShellProps) {
   const storeActivePage = useBuilderStore(selectActivePage);
+  const activeStore = useBuilderStore(selectActiveStore);
   const activePage = mode ?? storeActivePage;
   const hasSiteNodes = useBuilderStore(selectHasSiteNodes);
   const setActivePage = useBuilderStore((state) => state.setActivePage);
@@ -56,6 +57,8 @@ function BuilderShell({ mode, onCreateProductPage, onSaveAndExit, onNavigate }: 
     <div className="flex h-screen flex-col bg-white font-sans text-gray-900">
       <BuilderHeader
         activePage={activePage}
+        activeStoreName={activeStore?.name}
+        activeStoreSlug={activeStore?.slug}
         hasSiteNodes={hasSiteNodes}
         onCreateProductPage={handleCreateProductPage}
         onBackToMainSite={handleBackToMainSite}

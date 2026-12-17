@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from "react";
+import { useState, useId } from "react";
 import type { UserStore, StorePlan, UpdateStoreInput } from "../types";
 
 interface StoreDetailsModalProps {
@@ -7,6 +7,7 @@ interface StoreDetailsModalProps {
   onClose: () => void;
   onDelete: (id: string) => void;
   onUpdate: (id: string, updates: UpdateStoreInput) => void;
+  onEditSite: (store: UserStore) => void;
 }
 
 export function StoreDetailsModal({
@@ -15,14 +16,17 @@ export function StoreDetailsModal({
   onClose,
   onDelete,
   onUpdate,
+  onEditSite,
 }: StoreDetailsModalProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [plan, setPlan] = useState<StorePlan>("BASIC");
-  const [status, setStatus] = useState<"active" | "draft" | "maintenance">("active");
-  const [allowsDelivery, setAllowsDelivery] = useState(true);
-  const [allowsPickup, setAllowsPickup] = useState(true);
+  const [name, setName] = useState(store?.name ?? "");
+  const [slug, setSlug] = useState(store?.slug ?? "");
+  const [plan, setPlan] = useState<StorePlan>(store?.plan ?? "BASIC");
+  const [status, setStatus] = useState<"active" | "draft" | "maintenance">(
+    store?.status ?? "active",
+  );
+  const [allowsDelivery, setAllowsDelivery] = useState(store?.allowsDelivery ?? true);
+  const [allowsPickup, setAllowsPickup] = useState(store?.allowsPickup ?? true);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const editNameId = useId();
@@ -30,21 +34,19 @@ export function StoreDetailsModal({
   const editDeliveryId = useId();
   const editPickupId = useId();
 
-  // Populate local form state when store changes or edit mode toggles
-  useEffect(() => {
-    if (store) {
-      setName(store.name);
-      setSlug(store.slug);
-      setPlan(store.plan);
-      setStatus(store.status);
-      setAllowsDelivery(store.allowsDelivery);
-      setAllowsPickup(store.allowsPickup);
-      setIsEditing(false);
-      setSaveSuccess(false);
-    }
-  }, [store]);
-
   if (!isOpen || !store) return null;
+
+  function startEditing() {
+    if (!store) return;
+    setName(store.name);
+    setSlug(store.slug);
+    setPlan(store.plan);
+    setStatus(store.status);
+    setAllowsDelivery(store.allowsDelivery);
+    setAllowsPickup(store.allowsPickup);
+    setSaveSuccess(false);
+    setIsEditing(true);
+  }
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -107,7 +109,7 @@ export function StoreDetailsModal({
           {!isEditing && (
             <button
               type="button"
-              onClick={() => setIsEditing(true)}
+              onClick={() => onEditSite(store)}
               className="inline-flex items-center gap-1.5 rounded-md border border-gray-400 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white"
             >
               <svg
@@ -120,10 +122,10 @@ export function StoreDetailsModal({
                 strokeLinejoin="round"
                 className="h-3.5 w-3.5"
               >
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
               </svg>
-              Edit store
+              Edit site
             </button>
           )}
         </div>
@@ -304,7 +306,7 @@ export function StoreDetailsModal({
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsEditing(true)}
+                  onClick={startEditing}
                   className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
                 >
                   Edit store

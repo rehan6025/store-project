@@ -2,6 +2,8 @@ import type { BuilderPageMode } from "../types";
 
 interface BuilderHeaderProps {
   activePage: BuilderPageMode;
+  activeStoreName?: string;
+  activeStoreSlug?: string;
   hasSiteNodes: boolean;
   onCreateProductPage: () => void;
   onBackToMainSite: () => void;
@@ -10,6 +12,8 @@ interface BuilderHeaderProps {
 
 export function BuilderHeader({
   activePage,
+  activeStoreName,
+  activeStoreSlug,
   hasSiteNodes,
   onCreateProductPage,
   onBackToMainSite,
@@ -25,7 +29,7 @@ export function BuilderHeader({
             aria-hidden="true"
             className="flex h-9 w-9 items-center justify-center rounded-md bg-gray-900 text-sm font-bold tracking-wider text-white"
           >
-            S
+            {activeStoreName?.trim().charAt(0).toUpperCase() || "S"}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-base font-semibold tracking-tight text-gray-900">
@@ -34,6 +38,12 @@ export function BuilderHeader({
             <span className="rounded border border-gray-400 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-gray-400 uppercase">
               {isProductMode ? "Product Page" : "Main Site"}
             </span>
+            {activeStoreName && (
+              <span className="hidden text-xs text-gray-400 sm:inline">
+                &bull; {activeStoreName}
+                {activeStoreSlug ? ` (${activeStoreSlug}.store.app)` : ""}
+              </span>
+            )}
           </div>
         </div>
 

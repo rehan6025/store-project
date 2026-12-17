@@ -1,8 +1,9 @@
 export { useBuilderStore } from "./builder.store";
-export type { BuilderState } from "./builder.store";
+export type { ActiveStoreMeta, BuilderState } from "./builder.store";
 export {
   getNodesForPage,
   selectActivePage,
+  selectActiveStore,
   selectHasNodes,
   selectHasProductNodes,
   selectHasSiteNodes,
