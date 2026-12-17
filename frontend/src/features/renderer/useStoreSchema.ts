@@ -7,6 +7,12 @@ interface UseStoreSchemaResult {
   error: string | null;
 }
 
+interface StoreSchemaState {
+  storeId: string;
+  schema: StoreSchema | null;
+  error: string | null;
+}
+
 async function fetchSchema(storeId: string): Promise<StoreSchema> {
   const sample = await import("./sample-schema.json");
   const data = sample.default as StoreSchema;
@@ -21,30 +27,42 @@ async function fetchSchema(storeId: string): Promise<StoreSchema> {
 }
 
 export function useStoreSchema(storeId: string): UseStoreSchemaResult {
-  const [schema, setSchema] = useState<StoreSchema | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<StoreSchemaState>({
+    storeId,
+    schema: null,
+    error: null,
+  });
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     fetchSchema(storeId)
-      .then((data) => !cancelled && setSchema(data))
-      .catch(
-        (err) =>
-          !cancelled &&
-          setError(
-            err instanceof Error ? err.message : "Failed to load store schema",
-          ),
-      )
-      .finally(() => !cancelled && setLoading(false));
+      .then((data) => {
+        if (!cancelled) {
+          setState({ storeId, schema: data, error: null });
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setState({
+            storeId,
+            schema: null,
+            error: err instanceof Error ? err.message : "Failed to load store schema",
+          });
+        }
+      });
 
     return () => {
       cancelled = true;
     };
   }, [storeId]);
 
-  return { schema, loading, error };
+  const isStale = state.storeId !== storeId;
+  const loading = isStale || (state.schema === null && state.error === null);
+
+  return {
+    schema: isStale ? null : state.schema,
+    loading,
+    error: isStale ? null : state.error,
+  };
 }

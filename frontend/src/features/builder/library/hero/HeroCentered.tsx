@@ -10,7 +10,7 @@ export function HeroCentered({ content, onEdit }: LibraryComponentProps) {
             value={content.eyebrow ?? ""}
             onChange={(val) => onEdit("eyebrow", val)}
             ariaLabel="Hero eyebrow"
-            className="text-xs font-medium uppercase tracking-widest text-gray-400"
+            className="text-xs font-medium tracking-widest text-gray-400 uppercase"
           />
         </div>
 

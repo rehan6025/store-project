@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { siteConfig } from "@/data";
 import { Button } from "@/components/ui";
 
@@ -15,9 +16,9 @@ export const Hero = () => {
 
           <p className="mt-6 max-w-lg text-base leading-relaxed text-gray-400">{about}</p>
 
-          <a href={hero.cta.href} className="mt-8 inline-block">
+          <Link to={hero.cta.href} className="mt-8 inline-block">
             <Button label={hero.cta.label} />
-          </a>
+          </Link>
         </div>
 
         {/* Image grid */}

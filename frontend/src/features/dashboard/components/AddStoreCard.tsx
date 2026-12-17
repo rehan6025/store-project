@@ -9,8 +9,8 @@ export function AddStoreCard({ onClick, isHeroEmptyState = false }: AddStoreCard
       type="button"
       onClick={onClick}
       aria-label="Create a new store"
-      className={`group relative aspect-square w-full rounded-md border-2 border-dashed border-gray-400 bg-white p-6 text-left transition-all duration-200 hover:border-gray-900 hover:bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 cursor-pointer flex flex-col items-center justify-center text-center ${
-        isHeroEmptyState ? "max-w-sm mx-auto shadow-sm" : ""
+      className={`group relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-gray-400 bg-white p-6 text-center text-left transition-all duration-200 hover:border-gray-900 hover:bg-gray-50/50 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none ${
+        isHeroEmptyState ? "mx-auto max-w-sm shadow-sm" : ""
       }`}
     >
       {/* Plus Icon Container */}
@@ -31,13 +31,11 @@ export function AddStoreCard({ onClick, isHeroEmptyState = false }: AddStoreCard
       </div>
 
       <div className="mt-5 space-y-1.5">
-        <p className="text-xs font-medium tracking-widest uppercase text-gray-400 group-hover:text-gray-900 transition-colors">
+        <p className="text-xs font-medium tracking-widest text-gray-400 uppercase transition-colors group-hover:text-gray-900">
           {isHeroEmptyState ? "Get started" : "New storefront"}
         </p>
-        <h3 className="text-base font-semibold tracking-tight text-gray-900">
-          Create new store
-        </h3>
-        <p className="text-xs text-gray-400 max-w-[200px] leading-relaxed">
+        <h3 className="text-base font-semibold tracking-tight text-gray-900">Create new store</h3>
+        <p className="max-w-[200px] text-xs leading-relaxed text-gray-400">
           {isHeroEmptyState
             ? "You don't have any stores yet. Click to launch your first store."
             : "Expand your business with a brand new storefront."}

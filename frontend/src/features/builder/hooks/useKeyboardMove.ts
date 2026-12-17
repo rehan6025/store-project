@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useBuilderStore } from "../store";
+import type { BuilderPageMode } from "../types";
 import { useSelectedNode } from "./useSelectedNode";
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -11,8 +12,8 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tagName === "INPUT" || tagName === "TEXTAREA" || tagName === "SELECT";
 }
 
-export function useKeyboardMove(): void {
-  const { selectedId, canMoveUp, canMoveDown } = useSelectedNode();
+export function useKeyboardMove(page?: BuilderPageMode): void {
+  const { selectedId, canMoveUp, canMoveDown } = useSelectedNode(page);
   const moveUp = useBuilderStore((state) => state.moveUp);
   const moveDown = useBuilderStore((state) => state.moveDown);
   const select = useBuilderStore((state) => state.select);
@@ -37,14 +38,14 @@ export function useKeyboardMove(): void {
 
       if (event.key === "ArrowUp" && canMoveUp) {
         event.preventDefault();
-        moveUp(selectedId);
+        moveUp(selectedId, page);
       } else if (event.key === "ArrowDown" && canMoveDown) {
         event.preventDefault();
-        moveDown(selectedId);
+        moveDown(selectedId, page);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedId, canMoveUp, canMoveDown, moveUp, moveDown, select]);
+  }, [page, selectedId, canMoveUp, canMoveDown, moveUp, moveDown, select]);
 }

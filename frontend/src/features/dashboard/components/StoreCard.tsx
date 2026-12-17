@@ -21,7 +21,7 @@ export function StoreCard({ store, onClick }: StoreCardProps) {
         }
       }}
       aria-label={`Manage store ${store.name}`}
-      className="group relative aspect-square w-full rounded-md border border-gray-400 bg-white p-6 text-left transition-all duration-200 hover:border-gray-900 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 cursor-pointer flex flex-col justify-between"
+      className="group relative flex aspect-square w-full cursor-pointer flex-col justify-between rounded-md border border-gray-400 bg-white p-6 text-left transition-all duration-200 hover:border-gray-900 hover:shadow-md focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
     >
       {/* Top row: Avatar monogram & Plan Pill */}
       <div className="flex items-start justify-between gap-3">
@@ -30,7 +30,7 @@ export function StoreCard({ store, onClick }: StoreCardProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center rounded border border-gray-400 px-2 py-0.5 text-[11px] font-medium tracking-wide uppercase text-gray-900">
+          <span className="inline-flex items-center rounded border border-gray-400 px-2 py-0.5 text-[11px] font-medium tracking-wide text-gray-900 uppercase">
             {store.plan}
           </span>
           <span
@@ -44,7 +44,7 @@ export function StoreCard({ store, onClick }: StoreCardProps) {
       {/* Middle section: Name, Slug, Capabilities */}
       <div className="my-auto space-y-2">
         <div>
-          <h3 className="text-xl font-semibold tracking-tight text-gray-900 transition-colors group-hover:underline line-clamp-1">
+          <h3 className="line-clamp-1 text-xl font-semibold tracking-tight text-gray-900 transition-colors group-hover:underline">
             {store.name}
           </h3>
           <p className="mt-1 flex items-center gap-1 font-mono text-xs text-gray-400">

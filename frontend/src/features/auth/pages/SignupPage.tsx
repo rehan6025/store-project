@@ -1,7 +1,10 @@
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { passwordRules } from "../lib/passwordRules";
 import { useAuthStore } from "../../../store/authStore";
 
 export function SignupPage() {
+  const navigate = useNavigate();
   const {
     signupStep: step,
     name,
@@ -9,7 +12,6 @@ export function SignupPage() {
     signupEmail: email,
     signupPassword: password,
     otp,
-    isPasswordStrong,
     setSignupStep: setStep,
     setName,
     setOrganisationName,
@@ -26,13 +28,13 @@ export function SignupPage() {
 
   function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isPasswordStrong()) {
-      setStep("otp");
-    }
+    setStep("otp");
   }
 
   function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setStep("details");
+    void navigate(ROUTES.DASHBOARD);
   }
 
   function handlePrevious() {
@@ -53,70 +55,60 @@ export function SignupPage() {
           </h1>
           <p className="mt-3 text-sm text-gray-400">
             {step === "details" && "Tell us a little about yourself."}
-            {step === "password" &&
-              "Use a strong password to protect your account."}
-            {step === "otp" && `Enter the verification code sent to ${email}.`}
+            {step === "password" && "Use a strong password to protect your account."}
+            {step === "otp" && `Enter the verification code sent to ${email || "your email"}.`}
           </p>
         </div>
 
         {step === "details" && (
-          <form className="space-y-5" onSubmit={handleDetailsSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handleDetailsSubmit}>
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="name">
                 Name
               </label>
               <input
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="name"
                 name="name"
                 onChange={(event) => setName(event.target.value)}
                 placeholder="Your name"
-                required
                 type="text"
                 value={name}
               />
             </div>
 
             <div>
-              <label
-                className="mb-2 block text-sm font-medium"
-                htmlFor="organisation-name"
-              >
+              <label className="mb-2 block text-sm font-medium" htmlFor="organisation-name">
                 Organisation name
               </label>
               <input
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="organisation-name"
                 name="organisationName"
                 onChange={(event) => setOrganisationName(event.target.value)}
                 placeholder="Your organisation"
-                required
                 type="text"
                 value={organisationName}
               />
             </div>
 
             <div>
-              <label
-                className="mb-2 block text-sm font-medium"
-                htmlFor="signup-email"
-              >
+              <label className="mb-2 block text-sm font-medium" htmlFor="signup-email">
                 Email address
               </label>
               <input
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="signup-email"
                 name="email"
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
-                required
                 type="email"
                 value={email}
               />
             </div>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               type="submit"
             >
               Continue
@@ -125,22 +117,18 @@ export function SignupPage() {
         )}
 
         {step === "password" && (
-          <form className="space-y-5" onSubmit={handlePasswordSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handlePasswordSubmit}>
             <div>
-              <label
-                className="mb-2 block text-sm font-medium"
-                htmlFor="signup-password"
-              >
+              <label className="mb-2 block text-sm font-medium" htmlFor="signup-password">
                 Password
               </label>
               <input
                 autoFocus
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="signup-password"
                 name="password"
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter a strong password"
-                required
+                placeholder="Enter a password"
                 type="password"
                 value={password}
               />
@@ -150,10 +138,7 @@ export function SignupPage() {
               {passwordRules.map(({ label, test }) => {
                 const passes = test(password);
                 return (
-                  <li
-                    className={passes ? "text-green-400" : "text-red-400"}
-                    key={label}
-                  >
+                  <li className={passes ? "text-green-400" : "text-red-400"} key={label}>
                     <span className="mr-2" aria-hidden="true">
                       {passes ? "✓" : "○"}
                     </span>
@@ -164,8 +149,7 @@ export function SignupPage() {
             </ul>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
-              disabled={!isPasswordStrong()}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               type="submit"
             >
               Continue
@@ -181,32 +165,27 @@ export function SignupPage() {
         )}
 
         {step === "otp" && (
-          <form className="space-y-5" onSubmit={handleOtpSubmit}>
+          <form className="space-y-5" noValidate onSubmit={handleOtpSubmit}>
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="otp">
                 Verification code
               </label>
               <input
                 autoFocus
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-center text-2xl tracking-[0.5em] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-center text-2xl tracking-[0.5em] text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="otp"
                 inputMode="numeric"
                 maxLength={6}
                 name="otp"
-                onChange={(event) =>
-                  setOtp(event.target.value.replace(/\D/g, ""))
-                }
-                pattern="[0-9]{6}"
+                onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
                 placeholder="000000"
-                required
                 type="text"
                 value={otp}
               />
             </div>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
-              disabled={otp.length !== 6}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               type="submit"
             >
               Verify email
@@ -225,6 +204,7 @@ export function SignupPage() {
           Already have an account?{" "}
           <button
             className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
+            onClick={() => void navigate(ROUTES.LOGIN)}
             type="button"
           >
             Log in

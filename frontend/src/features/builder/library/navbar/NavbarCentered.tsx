@@ -33,11 +33,14 @@ export function NavbarCentered({ content, onEdit }: LibraryComponentProps) {
             value={content.brand ?? ""}
             onChange={(val) => onEdit("brand", val)}
             ariaLabel="Navbar centered brand"
-            className="text-lg font-semibold uppercase tracking-widest text-gray-900"
+            className="text-lg font-semibold tracking-widest text-gray-900 uppercase"
           />
         </div>
 
-        <nav aria-label="Right navigation" className="flex items-center gap-5 text-sm sm:justify-end">
+        <nav
+          aria-label="Right navigation"
+          className="flex items-center gap-5 text-sm sm:justify-end"
+        >
           <EditableText
             value={content.link3 ?? ""}
             onChange={(val) => onEdit("link3", val)}

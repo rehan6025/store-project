@@ -1,36 +1,38 @@
+import { useNavigate } from "react-router";
+import { ROUTES } from "@/app/routes/paths";
 import { useAuthStore } from "../../../store/authStore";
 
 export function LoginPage() {
-  const { loginEmail, loginPassword, setLoginEmail, setLoginPassword } =
-    useAuthStore();
+  const navigate = useNavigate();
+  const { loginEmail, loginPassword, setLoginEmail, setLoginPassword } = useAuthStore();
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void navigate(ROUTES.DASHBOARD);
+  }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6 py-12 text-gray-900">
       <section className="w-full max-w-md">
         <div className="mb-8">
-          <p className="mb-3 text-sm font-medium uppercase tracking-widest text-gray-400">
+          <p className="mb-3 text-sm font-medium tracking-widest text-gray-400 uppercase">
             Welcome back
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Log in to your account
-          </h1>
-          <p className="mt-3 text-sm text-gray-400">
-            Enter your details to continue.
-          </p>
+          <h1 className="text-3xl font-semibold tracking-tight">Log in to your account</h1>
+          <p className="mt-3 text-sm text-gray-400">Enter your details to continue.</p>
         </div>
 
-        <form className="space-y-5">
+        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
           <div>
             <label className="mb-2 block text-sm font-medium" htmlFor="email">
               Email address
             </label>
             <input
-              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
               id="email"
               name="email"
               onChange={(event) => setLoginEmail(event.target.value)}
               placeholder="you@example.com"
-              required
               type="email"
               value={loginEmail}
             />
@@ -49,19 +51,18 @@ export function LoginPage() {
               </button>
             </div>
             <input
-              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
               id="password"
               name="password"
               onChange={(event) => setLoginPassword(event.target.value)}
               placeholder="Enter your password"
-              required
               type="password"
               value={loginPassword}
             />
           </div>
 
           <button
-            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
             type="submit"
           >
             Log in
@@ -82,6 +83,7 @@ export function LoginPage() {
             New user?{" "}
             <button
               className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
+              onClick={() => void navigate(ROUTES.SIGNUP)}
               type="button"
             >
               Sign up

@@ -1,3 +1,5 @@
+import { ROUTES } from "@/app/routes/paths";
+
 export interface NavItem {
   label: string;
   href: string;
@@ -49,7 +51,7 @@ export const siteConfig: SiteConfig = {
   hero: {
     title: "Selling online made simple with",
     titleHighlight: "Sellvia",
-    cta: { label: "Get Started", href: "/signup" },
+    cta: { label: "Get Started", href: ROUTES.SIGNUP },
     images: [{ src: "/", alt: "" }],
   },
 
@@ -57,8 +59,8 @@ export const siteConfig: SiteConfig = {
     { label: "Features", href: "/features" },
     { label: "Solutions", href: "/solutions" },
     { label: "Pricing", href: "/pricing" },
-    { label: "Sign In", href: "/login" },
-    { label: "Get Started", href: "/signup" },
+    { label: "Sign In", href: ROUTES.LOGIN },
+    { label: "Get Started", href: ROUTES.SIGNUP },
   ],
 
   footerSection: {

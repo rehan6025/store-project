@@ -30,7 +30,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
           .toLowerCase()
           .trim()
           .replace(/[^a-z0-9]+/g, "-")
-          .replace(/^-+|-+$/g, "")
+          .replace(/^-+|-+$/g, ""),
       );
     }
   }
@@ -68,7 +68,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-6">
-          <p className="mb-2 text-sm font-medium tracking-widest uppercase text-gray-400">
+          <p className="mb-2 text-sm font-medium tracking-widest text-gray-400 uppercase">
             CREATE YOUR STORE
           </p>
           <h2 id="modal-title" className="text-3xl font-semibold tracking-tight text-gray-900">
@@ -92,7 +92,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. Acme Studio"
-              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
             />
           </div>
 
@@ -122,7 +122,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                   setSlug(e.target.value);
                 }}
                 placeholder="acme-studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
               />
             </div>
             <p className="mt-1 font-mono text-xs text-gray-400">
@@ -140,7 +140,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                   key={tier}
                   type="button"
                   onClick={() => setPlan(tier)}
-                  className={`rounded-md border py-2.5 text-xs font-semibold uppercase tracking-wider transition ${
+                  className={`rounded-md border py-2.5 text-xs font-semibold tracking-wider uppercase transition ${
                     plan === tier
                       ? "border-gray-900 bg-gray-900 text-white"
                       : "border-gray-400 bg-white text-gray-900 hover:border-gray-900"
@@ -156,33 +156,39 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
           <div className="space-y-2 pt-1">
             <p className="text-sm font-medium text-gray-900">Fulfillment options</p>
             <div className="flex items-center gap-6">
-              <label htmlFor={deliveryId} className="flex items-center gap-2 text-sm text-gray-900 cursor-pointer">
+              <label
+                htmlFor={deliveryId}
+                className="flex cursor-pointer items-center gap-2 text-sm text-gray-900"
+              >
                 <input
                   id={deliveryId}
                   type="checkbox"
                   checked={allowsDelivery}
                   onChange={(e) => setAllowsDelivery(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-400 text-gray-900 focus:ring-gray-900 accent-gray-900"
+                  className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900 focus:ring-gray-900"
                 />
                 Home delivery
               </label>
-              <label htmlFor={pickupId} className="flex items-center gap-2 text-sm text-gray-900 cursor-pointer">
+              <label
+                htmlFor={pickupId}
+                className="flex cursor-pointer items-center gap-2 text-sm text-gray-900"
+              >
                 <input
                   id={pickupId}
                   type="checkbox"
                   checked={allowsPickup}
                   onChange={(e) => setAllowsPickup(e.target.checked)}
-                  className="h-4 w-4 rounded border-gray-400 text-gray-900 focus:ring-gray-900 accent-gray-900"
+                  className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900 focus:ring-gray-900"
                 />
                 Store pickup
               </label>
             </div>
           </div>
 
-          <div className="pt-4 space-y-3">
+          <div className="space-y-3 pt-4">
             <button
               type="submit"
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
             >
               Create store
             </button>

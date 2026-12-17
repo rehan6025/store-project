@@ -26,14 +26,12 @@ export function CategoryAccordion({
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-gray-400"
+        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-gray-50 focus:ring-2 focus:ring-gray-400 focus:outline-none focus:ring-inset"
       >
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-gray-900">
-            {category.label}
-          </span>
+          <span className="text-sm font-medium text-gray-900">{category.label}</span>
           {category.singleton && (
-            <span className="rounded border border-gray-300 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-gray-400">
+            <span className="rounded border border-gray-300 px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-gray-400 uppercase">
               Single
             </span>
           )}
@@ -54,7 +52,7 @@ export function CategoryAccordion({
       </button>
 
       {isOpen && (
-        <div id={panelId} className="space-y-2.5 bg-gray-50/40 px-4 pb-4 pt-2">
+        <div id={panelId} className="space-y-2.5 bg-gray-50/40 px-4 pt-2 pb-4">
           {components.map((component) => (
             <LibraryItem
               key={component.id}

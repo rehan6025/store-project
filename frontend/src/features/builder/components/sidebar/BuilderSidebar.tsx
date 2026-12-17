@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { getCategoriesForPage, getComponentsByCategory } from "../../library";
-import { selectActivePage, useBuilderStore } from "../../store";
-import type { CategoryId } from "../../types";
+import { useBuilderStore } from "../../store";
+import type { BuilderPageMode, CategoryId } from "../../types";
 import { CategoryAccordion } from "./CategoryAccordion";
 
-export function BuilderSidebar() {
-  const activePage = useBuilderStore(selectActivePage);
+interface BuilderSidebarProps {
+  activePage: BuilderPageMode;
+}
+
+export function BuilderSidebar({ activePage }: BuilderSidebarProps) {
   const addComponent = useBuilderStore((state) => state.addComponent);
   const categories = getCategoriesForPage(activePage);
 
@@ -29,14 +32,12 @@ export function BuilderSidebar() {
   return (
     <aside
       aria-label={
-        activePage === "product"
-          ? "Product page component library"
-          : "Site component library"
+        activePage === "product" ? "Product page component library" : "Site component library"
       }
       className="flex w-72 shrink-0 flex-col border-r border-gray-200 bg-white"
     >
       <div className="border-b border-gray-200 px-4 py-4">
-        <p className="text-[11px] font-medium uppercase tracking-widest text-gray-400">
+        <p className="text-[11px] font-medium tracking-widest text-gray-400 uppercase">
           {activePage === "product" ? "Product Components" : "Components"}
         </p>
         <h2 className="mt-1 text-sm font-semibold tracking-tight text-gray-900">
@@ -57,7 +58,7 @@ export function BuilderSidebar() {
             components={getComponentsByCategory(category.id)}
             isOpen={openCategories[category.id]}
             onToggle={() => handleToggle(category.id)}
-            onSelectComponent={addComponent}
+            onSelectComponent={(componentId) => addComponent(componentId, activePage)}
           />
         ))}
       </div>

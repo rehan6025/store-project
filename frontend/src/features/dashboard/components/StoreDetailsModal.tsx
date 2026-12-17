@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from "react";
+import { useState, useId } from "react";
 import type { UserStore, StorePlan, UpdateStoreInput } from "../types";
 
 interface StoreDetailsModalProps {
@@ -7,6 +7,7 @@ interface StoreDetailsModalProps {
   onClose: () => void;
   onDelete: (id: string) => void;
   onUpdate: (id: string, updates: UpdateStoreInput) => void;
+  onEditSite: (store: UserStore) => void;
 }
 
 export function StoreDetailsModal({
@@ -15,14 +16,17 @@ export function StoreDetailsModal({
   onClose,
   onDelete,
   onUpdate,
+  onEditSite,
 }: StoreDetailsModalProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState("");
-  const [slug, setSlug] = useState("");
-  const [plan, setPlan] = useState<StorePlan>("BASIC");
-  const [status, setStatus] = useState<"active" | "draft" | "maintenance">("active");
-  const [allowsDelivery, setAllowsDelivery] = useState(true);
-  const [allowsPickup, setAllowsPickup] = useState(true);
+  const [name, setName] = useState(store?.name ?? "");
+  const [slug, setSlug] = useState(store?.slug ?? "");
+  const [plan, setPlan] = useState<StorePlan>(store?.plan ?? "BASIC");
+  const [status, setStatus] = useState<"active" | "draft" | "maintenance">(
+    store?.status ?? "active",
+  );
+  const [allowsDelivery, setAllowsDelivery] = useState(store?.allowsDelivery ?? true);
+  const [allowsPickup, setAllowsPickup] = useState(store?.allowsPickup ?? true);
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const editNameId = useId();
@@ -30,21 +34,19 @@ export function StoreDetailsModal({
   const editDeliveryId = useId();
   const editPickupId = useId();
 
-  // Populate local form state when store changes or edit mode toggles
-  useEffect(() => {
-    if (store) {
-      setName(store.name);
-      setSlug(store.slug);
-      setPlan(store.plan);
-      setStatus(store.status);
-      setAllowsDelivery(store.allowsDelivery);
-      setAllowsPickup(store.allowsPickup);
-      setIsEditing(false);
-      setSaveSuccess(false);
-    }
-  }, [store]);
-
   if (!isOpen || !store) return null;
+
+  function startEditing() {
+    if (!store) return;
+    setName(store.name);
+    setSlug(store.slug);
+    setPlan(store.plan);
+    setStatus(store.status);
+    setAllowsDelivery(store.allowsDelivery);
+    setAllowsPickup(store.allowsPickup);
+    setSaveSuccess(false);
+    setIsEditing(true);
+  }
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -92,24 +94,22 @@ export function StoreDetailsModal({
         {/* Header */}
         <div className="mb-6 flex items-start justify-between">
           <div>
-            <p className="mb-2 text-sm font-medium tracking-widest uppercase text-gray-400">
+            <p className="mb-2 text-sm font-medium tracking-widest text-gray-400 uppercase">
               {isEditing ? "EDIT STORE" : "STORE OVERVIEW"}
             </p>
             <h2
               id="store-modal-title"
-              className="text-2xl font-semibold tracking-tight text-gray-900 line-clamp-1"
+              className="line-clamp-1 text-2xl font-semibold tracking-tight text-gray-900"
             >
               {isEditing ? `Edit ${store.name}` : store.name}
             </h2>
-            <p className="mt-1 font-mono text-xs text-gray-400">
-              {store.slug}.store.app
-            </p>
+            <p className="mt-1 font-mono text-xs text-gray-400">{store.slug}.store.app</p>
           </div>
 
           {!isEditing && (
             <button
               type="button"
-              onClick={() => setIsEditing(true)}
+              onClick={() => onEditSite(store)}
               className="inline-flex items-center gap-1.5 rounded-md border border-gray-400 bg-white px-3 py-1.5 text-xs font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white"
             >
               <svg
@@ -122,10 +122,10 @@ export function StoreDetailsModal({
                 strokeLinejoin="round"
                 className="h-3.5 w-3.5"
               >
-                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
               </svg>
-              Edit store
+              Edit site
             </button>
           )}
         </div>
@@ -134,10 +134,7 @@ export function StoreDetailsModal({
         {isEditing ? (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label
-                className="mb-2 block text-sm font-medium text-gray-900"
-                htmlFor={editNameId}
-              >
+              <label className="mb-2 block text-sm font-medium text-gray-900" htmlFor={editNameId}>
                 Store name
               </label>
               <input
@@ -147,15 +144,12 @@ export function StoreDetailsModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Acme Studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
               />
             </div>
 
             <div>
-              <label
-                className="mb-2 block text-sm font-medium text-gray-900"
-                htmlFor={editSlugId}
-              >
+              <label className="mb-2 block text-sm font-medium text-gray-900" htmlFor={editSlugId}>
                 Store URL identifier (slug)
               </label>
               <input
@@ -165,7 +159,7 @@ export function StoreDetailsModal({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="acme-studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 font-mono text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 font-mono text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
               />
               <p className="mt-1 font-mono text-xs text-gray-400">
                 {slug ? `${slug}.store.app` : "slug.store.app"}
@@ -182,7 +176,7 @@ export function StoreDetailsModal({
                     key={tier}
                     type="button"
                     onClick={() => setPlan(tier)}
-                    className={`rounded-md border py-2 text-xs font-semibold uppercase tracking-wider transition ${
+                    className={`rounded-md border py-2 text-xs font-semibold tracking-wider uppercase transition ${
                       plan === tier
                         ? "border-gray-900 bg-gray-900 text-white"
                         : "border-gray-400 bg-white text-gray-900 hover:border-gray-900"
@@ -195,16 +189,14 @@ export function StoreDetailsModal({
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-medium text-gray-900">
-                Status
-              </label>
+              <label className="mb-2 block text-sm font-medium text-gray-900">Status</label>
               <div className="grid grid-cols-3 gap-2">
                 {(["active", "draft", "maintenance"] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setStatus(st)}
-                    className={`rounded-md border py-2 text-xs font-semibold uppercase tracking-wider transition ${
+                    className={`rounded-md border py-2 text-xs font-semibold tracking-wider uppercase transition ${
                       status === st
                         ? "border-gray-900 bg-gray-900 text-white"
                         : "border-gray-400 bg-white text-gray-900 hover:border-gray-900"
@@ -221,7 +213,7 @@ export function StoreDetailsModal({
               <div className="flex items-center gap-6">
                 <label
                   htmlFor={editDeliveryId}
-                  className="flex items-center gap-2 text-sm text-gray-900 cursor-pointer"
+                  className="flex cursor-pointer items-center gap-2 text-sm text-gray-900"
                 >
                   <input
                     id={editDeliveryId}
@@ -234,7 +226,7 @@ export function StoreDetailsModal({
                 </label>
                 <label
                   htmlFor={editPickupId}
-                  className="flex items-center gap-2 text-sm text-gray-900 cursor-pointer"
+                  className="flex cursor-pointer items-center gap-2 text-sm text-gray-900"
                 >
                   <input
                     id={editPickupId}
@@ -248,10 +240,10 @@ export function StoreDetailsModal({
               </div>
             </div>
 
-            <div className="pt-3 space-y-2">
+            <div className="space-y-2 pt-3">
               <button
                 type="submit"
-                className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
               >
                 {saveSuccess ? "✓ Changes saved!" : "Save changes"}
               </button>
@@ -280,8 +272,8 @@ export function StoreDetailsModal({
                       store.status === "active"
                         ? "bg-emerald-500"
                         : store.status === "draft"
-                        ? "bg-amber-400"
-                        : "bg-red-400"
+                          ? "bg-amber-400"
+                          : "bg-red-400"
                     }`}
                   />
                   {store.status}
@@ -314,15 +306,15 @@ export function StoreDetailsModal({
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                  onClick={startEditing}
+                  className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
                 >
                   Edit store
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full rounded-md bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                  className="w-full rounded-md bg-gray-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
                 >
                   Done
                 </button>

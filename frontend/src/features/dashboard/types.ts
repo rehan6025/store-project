@@ -20,7 +20,4 @@ export type CreateStoreInput = {
   allowsPickup: boolean;
 };
 
-export type UpdateStoreInput = Partial<
-  Omit<UserStore, "id" | "createdAt">
->;
-
+export type UpdateStoreInput = Partial<Omit<UserStore, "id" | "createdAt">>;

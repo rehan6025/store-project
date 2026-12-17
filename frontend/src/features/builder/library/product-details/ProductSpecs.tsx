@@ -20,7 +20,7 @@ export function ProductSpecs({ content, onEdit }: LibraryComponentProps) {
             value={content.eyebrow ?? ""}
             onChange={(val) => onEdit("eyebrow", val)}
             ariaLabel="Product specs eyebrow"
-            className="mb-2 inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+            className="mb-2 inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
           />
           <EditableText
             as="h2"
@@ -34,7 +34,10 @@ export function ProductSpecs({ content, onEdit }: LibraryComponentProps) {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div className="divide-y divide-gray-100 rounded-md border border-gray-200 bg-white">
             {SPEC_ROWS.map(({ labelKey, valueKey, label }) => (
-              <div key={labelKey} className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm">
+              <div
+                key={labelKey}
+                className="flex items-center justify-between gap-4 px-4 py-3.5 text-sm"
+              >
                 <EditableText
                   value={content[labelKey] ?? ""}
                   onChange={(val) => onEdit(labelKey, val)}
@@ -57,12 +60,15 @@ export function ProductSpecs({ content, onEdit }: LibraryComponentProps) {
               value={content.highlightsTitle ?? ""}
               onChange={(val) => onEdit("highlightsTitle", val)}
               ariaLabel="Highlights title"
-              className="mb-4 block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="mb-4 block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <ul className="space-y-3 text-sm text-gray-600">
               {BULLET_KEYS.map((key, index) => (
                 <li key={key} className="flex items-start gap-2.5">
-                  <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-900" />
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-900"
+                  />
                   <EditableText
                     value={content[key] ?? ""}
                     onChange={(val) => onEdit(key, val)}

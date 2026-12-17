@@ -22,7 +22,14 @@ export function ProductFeatured({ content, onEdit }: LibraryComponentProps) {
               stroke="currentColor"
               strokeWidth="1.5"
             />
-            <circle cx="90" cy="78" r="30" className="fill-gray-100" stroke="currentColor" strokeWidth="1.5" />
+            <circle
+              cx="90"
+              cy="78"
+              r="30"
+              className="fill-gray-100"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
             <rect x="48" y="122" width="84" height="10" rx="4" className="fill-gray-900" />
             <rect x="64" y="138" width="52" height="6" rx="3" className="fill-gray-300" />
           </svg>
@@ -34,7 +41,7 @@ export function ProductFeatured({ content, onEdit }: LibraryComponentProps) {
               value={content.badge ?? ""}
               onChange={(val) => onEdit("badge", val)}
               ariaLabel="Featured product badge"
-              className="text-[11px] font-medium uppercase tracking-widest text-gray-900"
+              className="text-[11px] font-medium tracking-widest text-gray-900 uppercase"
             />
           </div>
 

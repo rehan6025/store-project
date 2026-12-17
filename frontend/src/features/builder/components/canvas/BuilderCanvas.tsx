@@ -1,14 +1,13 @@
-import {
-  selectActivePage,
-  selectNodes,
-  selectSelectedId,
-  useBuilderStore,
-} from "../../store";
+import { getNodesForPage, selectSelectedId, useBuilderStore } from "../../store";
+import type { BuilderPageMode } from "../../types";
 import { CanvasItem } from "./CanvasItem";
 
-export function BuilderCanvas() {
-  const activePage = useBuilderStore(selectActivePage);
-  const nodes = useBuilderStore(selectNodes);
+interface BuilderCanvasProps {
+  activePage: BuilderPageMode;
+}
+
+export function BuilderCanvas({ activePage }: BuilderCanvasProps) {
+  const nodes = useBuilderStore((state) => getNodesForPage(state, activePage));
   const selectedId = useBuilderStore(selectSelectedId);
   const select = useBuilderStore((state) => state.select);
   const moveUp = useBuilderStore((state) => state.moveUp);
@@ -20,9 +19,7 @@ export function BuilderCanvas() {
 
   return (
     <main
-      aria-label={
-        isProductPage ? "Product page preview canvas" : "Website preview canvas"
-      }
+      aria-label={isProductPage ? "Product page preview canvas" : "Website preview canvas"}
       onClick={() => select(null)}
       className="flex-1 overflow-y-auto bg-gray-100/70 p-6 md:p-10"
     >
@@ -42,13 +39,11 @@ export function BuilderCanvas() {
               <path d="M13 9h4M13 13h4" strokeLinecap="round" />
             </svg>
           </div>
-          <p className="mb-2 text-xs font-medium uppercase tracking-widest text-gray-400">
+          <p className="mb-2 text-xs font-medium tracking-widest text-gray-400 uppercase">
             {isProductPage ? "No Product Sections Yet" : "No Sections Yet"}
           </p>
           <h2 className="text-xl font-semibold tracking-tight text-gray-900">
-            {isProductPage
-              ? "Start designing your product page"
-              : "Start building your website"}
+            {isProductPage ? "Start designing your product page" : "Start building your website"}
           </h2>
           <p className="mt-2 max-w-sm text-sm text-gray-400">
             {isProductPage
@@ -69,10 +64,10 @@ export function BuilderCanvas() {
               canMoveUp={index > 0}
               canMoveDown={index < nodes.length - 1}
               onSelect={select}
-              onMoveUp={moveUp}
-              onMoveDown={moveDown}
-              onRemove={remove}
-              onUpdateText={updateText}
+              onMoveUp={(id) => moveUp(id, activePage)}
+              onMoveDown={(id) => moveDown(id, activePage)}
+              onRemove={(id) => remove(id, activePage)}
+              onUpdateText={(nodeId, key, value) => updateText(nodeId, key, value, activePage)}
             />
           ))}
         </div>

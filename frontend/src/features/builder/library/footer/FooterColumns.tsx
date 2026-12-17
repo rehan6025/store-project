@@ -36,7 +36,7 @@ export function FooterColumns({ content, onEdit }: LibraryComponentProps) {
                 value={content[titleKey] ?? ""}
                 onChange={(val) => onEdit(titleKey, val)}
                 ariaLabel={`${label} heading`}
-                className="mb-3 block text-xs font-medium uppercase tracking-widest text-gray-400"
+                className="mb-3 block text-xs font-medium tracking-widest text-gray-400 uppercase"
               />
               <ul className="space-y-2 text-sm text-gray-600">
                 {linkKeys.map((linkKey, index) => (

@@ -50,7 +50,15 @@ export function ProductHeroSplit({ content, onEdit }: LibraryComponentProps) {
                   fill="none"
                   className="h-8 w-8 text-gray-300"
                 >
-                  <rect x="8" y="8" width="44" height="28" rx="4" stroke="currentColor" strokeWidth="1.5" />
+                  <rect
+                    x="8"
+                    y="8"
+                    width="44"
+                    height="28"
+                    rx="4"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  />
                   <circle cx="24" cy="20" r="5" className="fill-gray-200" />
                 </svg>
               </div>
@@ -65,10 +73,10 @@ export function ProductHeroSplit({ content, onEdit }: LibraryComponentProps) {
               value={content.breadcrumb ?? ""}
               onChange={(val) => onEdit("breadcrumb", val)}
               ariaLabel="Product breadcrumb"
-              className="inline-block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="inline-block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center rounded border border-gray-400 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wider text-gray-900">
+              <span className="inline-flex items-center rounded border border-gray-400 px-2 py-0.5 text-[11px] font-medium tracking-wider text-gray-900 uppercase">
                 <EditableText
                   value={content.badge ?? ""}
                   onChange={(val) => onEdit("badge", val)}
@@ -115,7 +123,7 @@ export function ProductHeroSplit({ content, onEdit }: LibraryComponentProps) {
               value={content.optionLabel ?? ""}
               onChange={(val) => onEdit("optionLabel", val)}
               ariaLabel="Product option label"
-              className="block text-xs font-medium uppercase tracking-widest text-gray-400"
+              className="block text-xs font-medium tracking-widest text-gray-400 uppercase"
             />
             <div className="flex flex-wrap gap-2">
               <span className="rounded-md border border-gray-900 bg-gray-900 px-3.5 py-2 text-xs font-medium text-white">
