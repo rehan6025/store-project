@@ -4,15 +4,19 @@ import type { UserStore, StorePlan, UpdateStoreInput } from "../types";
 interface StoreDetailsModalProps {
   store: UserStore | null;
   isOpen: boolean;
+  isSubmitting?: boolean;
+  error?: string | null;
   onClose: () => void;
   onDelete: (id: string) => void;
-  onUpdate: (id: string, updates: UpdateStoreInput) => void;
+  onUpdate: (id: string, updates: UpdateStoreInput) => Promise<boolean> | boolean;
   onEditSite: (store: UserStore) => void;
 }
 
 export function StoreDetailsModal({
   store,
   isOpen,
+  isSubmitting = false,
+  error = null,
   onClose,
   onDelete,
   onUpdate,
@@ -48,11 +52,11 @@ export function StoreDetailsModal({
     setIsEditing(true);
   }
 
-  function handleSave(e: React.FormEvent) {
+  async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !slug.trim()) return;
+    if (!name.trim() || !slug.trim() || isSubmitting) return;
 
-    onUpdate(store!.id, {
+    const ok = await onUpdate(store!.id, {
       name: name.trim(),
       slug: slug.trim(),
       plan,
@@ -61,11 +65,13 @@ export function StoreDetailsModal({
       allowsPickup,
     });
 
-    setSaveSuccess(true);
-    setTimeout(() => {
-      setSaveSuccess(false);
-      setIsEditing(false);
-    }, 600);
+    if (ok) {
+      setSaveSuccess(true);
+      setTimeout(() => {
+        setSaveSuccess(false);
+        setIsEditing(false);
+      }, 600);
+    }
   }
 
   function handleCancelEdit() {
@@ -132,7 +138,16 @@ export function StoreDetailsModal({
 
         {/* Edit Mode View */}
         {isEditing ? (
-          <form onSubmit={handleSave} className="space-y-4">
+          <form onSubmit={(e) => void handleSave(e)} className="space-y-4">
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {error}
+              </div>
+            )}
+
             <div>
               <label className="mb-2 block text-sm font-medium text-gray-900" htmlFor={editNameId}>
                 Store name
@@ -141,10 +156,11 @@ export function StoreDetailsModal({
                 id={editNameId}
                 type="text"
                 required
+                disabled={isSubmitting}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Acme Studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900 disabled:bg-gray-50"
               />
             </div>
 
@@ -156,10 +172,11 @@ export function StoreDetailsModal({
                 id={editSlugId}
                 type="text"
                 required
+                disabled={isSubmitting}
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="acme-studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 font-mono text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-2.5 font-mono text-sm text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900 disabled:bg-gray-50"
               />
               <p className="mt-1 font-mono text-xs text-gray-400">
                 {slug ? `${slug}.store.app` : "slug.store.app"}
@@ -175,6 +192,7 @@ export function StoreDetailsModal({
                   <button
                     key={tier}
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPlan(tier)}
                     className={`rounded-md border py-2 text-xs font-semibold tracking-wider uppercase transition ${
                       plan === tier
@@ -195,6 +213,7 @@ export function StoreDetailsModal({
                   <button
                     key={st}
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setStatus(st)}
                     className={`rounded-md border py-2 text-xs font-semibold tracking-wider uppercase transition ${
                       status === st
@@ -218,6 +237,7 @@ export function StoreDetailsModal({
                   <input
                     id={editDeliveryId}
                     type="checkbox"
+                    disabled={isSubmitting}
                     checked={allowsDelivery}
                     onChange={(e) => setAllowsDelivery(e.target.checked)}
                     className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900"
@@ -231,6 +251,7 @@ export function StoreDetailsModal({
                   <input
                     id={editPickupId}
                     type="checkbox"
+                    disabled={isSubmitting}
                     checked={allowsPickup}
                     onChange={(e) => setAllowsPickup(e.target.checked)}
                     className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900"
@@ -243,12 +264,14 @@ export function StoreDetailsModal({
             <div className="space-y-2 pt-3">
               <button
                 type="submit"
-                className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+                disabled={isSubmitting}
+                className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:text-white"
               >
-                {saveSuccess ? "✓ Changes saved!" : "Save changes"}
+                {saveSuccess ? "✓ Changes saved!" : isSubmitting ? "Saving..." : "Save changes"}
               </button>
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleCancelEdit}
                 className="w-full text-center text-sm text-gray-400 underline underline-offset-4 transition hover:text-gray-900"
               >
@@ -323,6 +346,7 @@ export function StoreDetailsModal({
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
+                  title="Removes from dashboard view only (no backend delete endpoint)"
                   onClick={() => onDelete(store.id)}
                   className="text-xs text-red-500 underline underline-offset-4 transition hover:text-red-700"
                 >

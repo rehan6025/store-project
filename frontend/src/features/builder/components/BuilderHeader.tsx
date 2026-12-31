@@ -5,6 +5,7 @@ interface BuilderHeaderProps {
   activeStoreName?: string;
   activeStoreSlug?: string;
   hasSiteNodes: boolean;
+  isSaving?: boolean;
   onCreateProductPage: () => void;
   onBackToMainSite: () => void;
   onSaveAndExit: () => void;
@@ -15,6 +16,7 @@ export function BuilderHeader({
   activeStoreName,
   activeStoreSlug,
   hasSiteNodes,
+  isSaving = false,
   onCreateProductPage,
   onBackToMainSite,
   onSaveAndExit,
@@ -53,18 +55,20 @@ export function BuilderHeader({
               <button
                 type="button"
                 aria-label="Back to Main Site"
+                disabled={isSaving}
                 onClick={onBackToMainSite}
-                className="rounded-md border border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+                className="rounded-md border border-gray-400 bg-white px-4 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ← Back to Main Site
               </button>
               <button
                 type="button"
                 aria-label="Save and Exit"
+                disabled={isSaving}
                 onClick={onSaveAndExit}
-                className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+                className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:text-white"
               >
-                Save &amp; Exit
+                {isSaving ? "Saving..." : "Save & Exit"}
               </button>
             </>
           ) : (

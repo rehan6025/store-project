@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { ROUTES } from "@/app/routes/paths";
 import { useBuilderStore } from "@/features/builder/store";
@@ -16,7 +16,11 @@ export function Dashboard() {
     selectedStore,
     isCreateModalOpen,
     isDetailsModalOpen,
+    isLoading,
+    isSubmitting,
+    error,
     setSearchQuery,
+    fetchStores,
     addStore,
     updateStore,
     deleteStore,
@@ -25,8 +29,27 @@ export function Dashboard() {
     setDetailsModalOpen,
   } = useDashboardStore();
 
-  const { name, organisationName } = useAuthStore();
+  const { user, accessToken, name, organisationName, fetchMe, logout } = useAuthStore();
   const setActiveStore = useBuilderStore((state) => state.setActiveStore);
+
+  useEffect(() => {
+    let active = true;
+
+    async function hydrateDashboard() {
+      let currentUser = useAuthStore.getState().user;
+      if (accessToken && !currentUser) {
+        currentUser = await fetchMe();
+      }
+      if (!active) return;
+      await fetchStores(currentUser?.id);
+    }
+
+    void hydrateDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, [accessToken, fetchMe, fetchStores]);
 
   const filteredStores = useMemo(() => {
     if (!searchQuery.trim()) return stores;
@@ -63,9 +86,34 @@ export function Dashboard() {
           <div className="flex items-center gap-4">
             {/* User / Org context */}
             <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium text-gray-900">{name || "Store Owner"}</p>
-              <p className="text-xs text-gray-400">{organisationName || "Personal Workspace"}</p>
+              <p className="text-sm font-medium text-gray-900">
+                {name || user?.email || "Store Owner"}
+              </p>
+              <p className="text-xs text-gray-400">
+                {organisationName || (user ? user.role : "Not signed in")}
+              </p>
             </div>
+
+            {accessToken ? (
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  void navigate(ROUTES.LOGIN);
+                }}
+                className="rounded-md border border-gray-400 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+              >
+                Sign out
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => void navigate(ROUTES.LOGIN)}
+                className="rounded-md border border-gray-400 bg-white px-3.5 py-2 text-sm font-medium text-gray-900 transition hover:border-gray-900 hover:bg-gray-900 hover:text-white focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+              >
+                Log in
+              </button>
+            )}
 
             {/* Quick Create Store Button */}
             <button
@@ -119,9 +167,46 @@ export function Dashboard() {
             </div>
           </div>
 
-          {/* Conditional Store Listing */}
+          {!accessToken && (
+            <div className="mb-6 rounded-md border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+              Sign in to create or edit stores synced with the backend.{" "}
+              <button
+                type="button"
+                onClick={() => void navigate(ROUTES.LOGIN)}
+                className="font-medium text-gray-900 underline underline-offset-4"
+              >
+                Go to login
+              </button>
+            </div>
+          )}
 
-          {hasStores ? (
+          {error && !isCreateModalOpen && !isDetailsModalOpen && (
+            <div
+              role="alert"
+              className="mb-6 flex items-center justify-between gap-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => void fetchStores(user?.id)}
+                className="shrink-0 font-medium underline underline-offset-4"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {/* Conditional Store Listing */}
+          {isLoading ? (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+              {[0, 1, 2].map((slot) => (
+                <div
+                  key={slot}
+                  className="aspect-square w-full animate-pulse rounded-md border border-gray-200 bg-gray-50"
+                />
+              ))}
+            </div>
+          ) : hasStores ? (
             <div>
               {/* Responsive Grid with Square Store Cards */}
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
@@ -185,15 +270,19 @@ export function Dashboard() {
       {/* Create Store Modal */}
       <CreateStoreModal
         isOpen={isCreateModalOpen}
+        isSubmitting={isSubmitting}
+        error={isCreateModalOpen ? error : null}
         onClose={() => setCreateModalOpen(false)}
-        onSubmit={(input) => {
-          const newStore = addStore(input);
+        onSubmit={async (input) => {
+          const newStore = await addStore(input);
+          if (!newStore) return false;
           setActiveStore({
             id: newStore.id,
             name: newStore.name,
             slug: newStore.slug,
           });
           void navigate(ROUTES.BUILDER);
+          return true;
         }}
       />
 
@@ -202,6 +291,8 @@ export function Dashboard() {
         key={selectedStore?.id ?? "closed"}
         store={selectedStore}
         isOpen={isDetailsModalOpen}
+        isSubmitting={isSubmitting}
+        error={isDetailsModalOpen ? error : null}
         onClose={() => setDetailsModalOpen(false)}
         onDelete={deleteStore}
         onUpdate={updateStore}

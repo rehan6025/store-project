@@ -11,30 +11,34 @@ export function SignupPage() {
     organisationName,
     signupEmail: email,
     signupPassword: password,
-    otp,
+    isAuthLoading,
+    authError,
     setSignupStep: setStep,
     setName,
     setOrganisationName,
     setSignupEmail: setEmail,
     setSignupPassword: setPassword,
-    setOtp,
+    setAuthError,
+    clearAuthError,
     goToPreviousSignupStep,
+    register,
   } = useAuthStore();
 
   function handleDetailsSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!email.trim()) {
+      setAuthError("Please enter your email address.");
+      return;
+    }
     setStep("password");
   }
 
-  function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handlePasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStep("otp");
-  }
-
-  function handleOtpSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setStep("details");
-    void navigate(ROUTES.DASHBOARD);
+    const ok = await register();
+    if (ok) {
+      void navigate(ROUTES.DASHBOARD);
+    }
   }
 
   function handlePrevious() {
@@ -51,14 +55,21 @@ export function SignupPage() {
           <h1 className="text-3xl font-semibold tracking-tight">
             {step === "details" && "Get started with us"}
             {step === "password" && "Create a secure password"}
-            {step === "otp" && "Verify your email"}
           </h1>
           <p className="mt-3 text-sm text-gray-400">
             {step === "details" && "Tell us a little about yourself."}
-            {step === "password" && "Use a strong password to protect your account."}
-            {step === "otp" && `Enter the verification code sent to ${email || "your email"}.`}
+            {step === "password" && "Use a strong password (at least 6 characters) to register."}
           </p>
         </div>
+
+        {authError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {authError}
+          </div>
+        )}
 
         {step === "details" && (
           <form className="space-y-5" noValidate onSubmit={handleDetailsSubmit}>
@@ -97,6 +108,7 @@ export function SignupPage() {
                 Email address
               </label>
               <input
+                autoComplete="email"
                 className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
                 id="signup-email"
                 name="email"
@@ -117,14 +129,20 @@ export function SignupPage() {
         )}
 
         {step === "password" && (
-          <form className="space-y-5" noValidate onSubmit={handlePasswordSubmit}>
+          <form
+            className="space-y-5"
+            noValidate
+            onSubmit={(event) => void handlePasswordSubmit(event)}
+          >
             <div>
               <label className="mb-2 block text-sm font-medium" htmlFor="signup-password">
                 Password
               </label>
               <input
+                autoComplete="new-password"
                 autoFocus
                 className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+                disabled={isAuthLoading}
                 id="signup-password"
                 name="password"
                 onChange={(event) => setPassword(event.target.value)}
@@ -138,7 +156,7 @@ export function SignupPage() {
               {passwordRules.map(({ label, test }) => {
                 const passes = test(password);
                 return (
-                  <li className={passes ? "text-green-400" : "text-red-400"} key={label}>
+                  <li className={passes ? "text-green-600" : "text-gray-400"} key={label}>
                     <span className="mr-2" aria-hidden="true">
                       {passes ? "✓" : "○"}
                     </span>
@@ -149,49 +167,15 @@ export function SignupPage() {
             </ul>
 
             <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:text-white"
+              disabled={isAuthLoading}
               type="submit"
             >
-              Continue
+              {isAuthLoading ? "Creating account..." : "Create account"}
             </button>
             <button
               className="w-full text-sm text-gray-400 underline underline-offset-4 transition hover:text-gray-900"
-              onClick={handlePrevious}
-              type="button"
-            >
-              Previous
-            </button>
-          </form>
-        )}
-
-        {step === "otp" && (
-          <form className="space-y-5" noValidate onSubmit={handleOtpSubmit}>
-            <div>
-              <label className="mb-2 block text-sm font-medium" htmlFor="otp">
-                Verification code
-              </label>
-              <input
-                autoFocus
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-center text-2xl tracking-[0.5em] text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
-                id="otp"
-                inputMode="numeric"
-                maxLength={6}
-                name="otp"
-                onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))}
-                placeholder="000000"
-                type="text"
-                value={otp}
-              />
-            </div>
-
-            <button
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
-              type="submit"
-            >
-              Verify email
-            </button>
-            <button
-              className="w-full text-sm text-gray-400 underline underline-offset-4 transition hover:text-gray-900"
+              disabled={isAuthLoading}
               onClick={handlePrevious}
               type="button"
             >
@@ -204,7 +188,10 @@ export function SignupPage() {
           Already have an account?{" "}
           <button
             className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
-            onClick={() => void navigate(ROUTES.LOGIN)}
+            onClick={() => {
+              clearAuthError();
+              void navigate(ROUTES.LOGIN);
+            }}
             type="button"
           >
             Log in

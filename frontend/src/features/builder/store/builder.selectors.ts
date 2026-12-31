@@ -21,6 +21,12 @@ export const selectHasProductNodes = (state: BuilderState): boolean =>
 
 export const selectLastSavedAt = (state: BuilderState): string | null => state.lastSavedAt;
 
+export const selectIsLoadingDraft = (state: BuilderState): boolean => state.isLoadingDraft;
+
+export const selectIsSavingDraft = (state: BuilderState): boolean => state.isSavingDraft;
+
+export const selectDraftError = (state: BuilderState): string | null => state.draftError;
+
 export const selectSelectedNode = (state: BuilderState): CanvasNode | null => {
   if (!state.selectedId) return null;
   return selectNodes(state).find((node) => node.id === state.selectedId) ?? null;
