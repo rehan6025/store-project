@@ -3,11 +3,19 @@ import type { CreateStoreInput, StorePlan } from "../types";
 
 interface CreateStoreModalProps {
   isOpen: boolean;
+  isSubmitting?: boolean;
+  error?: string | null;
   onClose: () => void;
-  onSubmit: (input: CreateStoreInput) => void;
+  onSubmit: (input: CreateStoreInput) => Promise<boolean> | boolean;
 }
 
-export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModalProps) {
+export function CreateStoreModal({
+  isOpen,
+  isSubmitting = false,
+  error = null,
+  onClose,
+  onSubmit,
+}: CreateStoreModalProps) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [plan, setPlan] = useState<StorePlan>("BASIC");
@@ -35,11 +43,11 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
     }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !slug.trim()) return;
+    if (!name.trim() || !slug.trim() || isSubmitting) return;
 
-    onSubmit({
+    const ok = await onSubmit({
       name: name.trim(),
       slug: slug.trim(),
       plan,
@@ -47,13 +55,14 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
       allowsPickup,
     });
 
-    // Reset fields
-    setName("");
-    setSlug("");
-    setPlan("BASIC");
-    setAllowsDelivery(true);
-    setAllowsPickup(true);
-    setAutoSlug(true);
+    if (ok) {
+      setName("");
+      setSlug("");
+      setPlan("BASIC");
+      setAllowsDelivery(true);
+      setAllowsPickup(true);
+      setAutoSlug(true);
+    }
   }
 
   return (
@@ -79,7 +88,16 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+          {error && (
+            <div
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {error}
+            </div>
+          )}
+
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-900" htmlFor={nameId}>
               Store name
@@ -89,10 +107,11 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
               type="text"
               required
               autoFocus
+              disabled={isSubmitting}
               value={name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. Acme Studio"
-              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+              className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900 disabled:bg-gray-50"
             />
           </div>
 
@@ -116,13 +135,14 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                 id={slugId}
                 type="text"
                 required
+                disabled={isSubmitting}
                 value={slug}
                 onChange={(e) => {
                   setAutoSlug(false);
                   setSlug(e.target.value);
                 }}
                 placeholder="acme-studio"
-                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+                className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900 disabled:bg-gray-50"
               />
             </div>
             <p className="mt-1 font-mono text-xs text-gray-400">
@@ -139,6 +159,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                 <button
                   key={tier}
                   type="button"
+                  disabled={isSubmitting}
                   onClick={() => setPlan(tier)}
                   className={`rounded-md border py-2.5 text-xs font-semibold tracking-wider uppercase transition ${
                     plan === tier
@@ -150,6 +171,9 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                 </button>
               ))}
             </div>
+            <p className="mt-1 text-[11px] text-gray-400">
+              New stores start on BASIC (backend default).
+            </p>
           </div>
 
           {/* Fulfillment options */}
@@ -163,6 +187,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                 <input
                   id={deliveryId}
                   type="checkbox"
+                  disabled={isSubmitting}
                   checked={allowsDelivery}
                   onChange={(e) => setAllowsDelivery(e.target.checked)}
                   className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900 focus:ring-gray-900"
@@ -176,6 +201,7 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
                 <input
                   id={pickupId}
                   type="checkbox"
+                  disabled={isSubmitting}
                   checked={allowsPickup}
                   onChange={(e) => setAllowsPickup(e.target.checked)}
                   className="h-4 w-4 rounded border-gray-400 text-gray-900 accent-gray-900 focus:ring-gray-900"
@@ -188,12 +214,14 @@ export function CreateStoreModal({ isOpen, onClose, onSubmit }: CreateStoreModal
           <div className="space-y-3 pt-4">
             <button
               type="submit"
-              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+              disabled={isSubmitting}
+              className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:text-white"
             >
-              Create store
+              {isSubmitting ? "Creating store..." : "Create store"}
             </button>
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
               className="w-full text-center text-sm text-gray-400 underline underline-offset-4 transition hover:text-gray-900"
             >

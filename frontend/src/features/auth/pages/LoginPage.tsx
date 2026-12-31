@@ -4,11 +4,23 @@ import { useAuthStore } from "../../../store/authStore";
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { loginEmail, loginPassword, setLoginEmail, setLoginPassword } = useAuthStore();
+  const {
+    loginEmail,
+    loginPassword,
+    isAuthLoading,
+    authError,
+    setLoginEmail,
+    setLoginPassword,
+    clearAuthError,
+    login,
+  } = useAuthStore();
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void navigate(ROUTES.DASHBOARD);
+    const ok = await login();
+    if (ok) {
+      void navigate(ROUTES.DASHBOARD);
+    }
   }
 
   return (
@@ -22,13 +34,24 @@ export function LoginPage() {
           <p className="mt-3 text-sm text-gray-400">Enter your details to continue.</p>
         </div>
 
-        <form className="space-y-5" noValidate onSubmit={handleSubmit}>
+        <form className="space-y-5" noValidate onSubmit={(event) => void handleSubmit(event)}>
+          {authError && (
+            <div
+              role="alert"
+              className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {authError}
+            </div>
+          )}
+
           <div>
             <label className="mb-2 block text-sm font-medium" htmlFor="email">
               Email address
             </label>
             <input
+              autoComplete="email"
               className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+              disabled={isAuthLoading}
               id="email"
               name="email"
               onChange={(event) => setLoginEmail(event.target.value)}
@@ -51,7 +74,9 @@ export function LoginPage() {
               </button>
             </div>
             <input
+              autoComplete="current-password"
               className="w-full rounded-md border border-gray-400 bg-white px-4 py-3 text-gray-900 transition outline-none placeholder:text-gray-400 focus:border-gray-900"
+              disabled={isAuthLoading}
               id="password"
               name="password"
               onChange={(event) => setLoginPassword(event.target.value)}
@@ -62,10 +87,11 @@ export function LoginPage() {
           </div>
 
           <button
-            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none"
+            className="w-full rounded-md bg-gray-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-gray-400 hover:text-gray-900 focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:text-white"
+            disabled={isAuthLoading}
             type="submit"
           >
-            Log in
+            {isAuthLoading ? "Logging in..." : "Log in"}
           </button>
         </form>
 
@@ -83,7 +109,10 @@ export function LoginPage() {
             New user?{" "}
             <button
               className="text-gray-900 underline underline-offset-4 transition hover:text-gray-400"
-              onClick={() => void navigate(ROUTES.SIGNUP)}
+              onClick={() => {
+                clearAuthError();
+                void navigate(ROUTES.SIGNUP);
+              }}
               type="button"
             >
               Sign up

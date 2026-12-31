@@ -2,6 +2,7 @@ export type StorePlan = "BASIC" | "PRO" | "ENTERPRISE";
 
 export interface UserStore {
   id: string;
+  ownerUserId?: number;
   name: string;
   slug: string;
   plan: StorePlan;

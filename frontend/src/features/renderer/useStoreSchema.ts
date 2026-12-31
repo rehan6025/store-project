@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { fetchActiveConfig, fetchActiveConfigBySlug } from "@/features/builder/api/storeConfigApi";
+import { getApiErrorMessage } from "@/lib/apiError";
 import type { StoreSchema } from "./types";
 
 interface UseStoreSchemaResult {
@@ -13,17 +15,11 @@ interface StoreSchemaState {
   error: string | null;
 }
 
-async function fetchSchema(storeId: string): Promise<StoreSchema> {
-  const sample = await import("./sample-schema.json");
-  const data = sample.default as StoreSchema;
-
-  if (data.storeId !== storeId) {
-    console.warn(
-      `[renderer] Requested storeId "${storeId}" doesn't match sample data's "${data.storeId}" — using sample anyway (backend not wired up).`,
-    );
+async function fetchSchema(storeIdOrSlug: string): Promise<StoreSchema> {
+  if (/^\d+$/.test(storeIdOrSlug)) {
+    return fetchActiveConfig(Number(storeIdOrSlug));
   }
-
-  return data;
+  return fetchActiveConfigBySlug(storeIdOrSlug);
 }
 
 export function useStoreSchema(storeId: string): UseStoreSchemaResult {
@@ -47,7 +43,7 @@ export function useStoreSchema(storeId: string): UseStoreSchemaResult {
           setState({
             storeId,
             schema: null,
-            error: err instanceof Error ? err.message : "Failed to load store schema",
+            error: getApiErrorMessage(err, "Failed to load store schema"),
           });
         }
       });

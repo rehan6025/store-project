@@ -1,4 +1,12 @@
 import { create } from "zustand";
+import { getStoredMerchantToken } from "@/lib/apiClient";
+import { getApiErrorMessage } from "@/lib/apiError";
+import {
+  buildStoreConfigContent,
+  fetchDraftConfig,
+  saveDraftConfig,
+  type BuilderDraftSnapshot,
+} from "../api/storeConfigApi";
 import { getComponentById, getComponentCategory, isCategorySingleton } from "../library";
 import type { BuilderPageMode, CanvasNode } from "../types";
 import { addOrReplace, moveNode, removeNode, updateNodeText } from "../utils/canvas.utils";
@@ -20,6 +28,12 @@ interface SavedBuilderDraft {
 }
 
 type DraftsMap = Record<string, SavedBuilderDraft>;
+
+function parseNumericStoreId(id: string): number | null {
+  if (!/^\d+$/.test(id)) return null;
+  const parsed = Number(id);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
 
 function isCanvasNodeArray(value: unknown): value is CanvasNode[] {
   return (
@@ -85,15 +99,21 @@ export interface BuilderState {
   draftsByStore: DraftsMap;
   selectedId: string | null;
   lastSavedAt: string | null;
+  isLoadingDraft: boolean;
+  isSavingDraft: boolean;
+  draftError: string | null;
   setActiveStore: (store: ActiveStoreMeta | null) => void;
   setActivePage: (page: BuilderPageMode) => void;
+  clearDraftError: () => void;
   addComponent: (componentId: string, page?: BuilderPageMode) => void;
   updateText: (nodeId: string, key: string, value: string, page?: BuilderPageMode) => void;
   moveUp: (id: string, page?: BuilderPageMode) => void;
   moveDown: (id: string, page?: BuilderPageMode) => void;
   select: (id: string | null) => void;
   remove: (id: string, page?: BuilderPageMode) => void;
+  loadActiveStoreDraft: () => Promise<void>;
   saveDraft: () => { siteNodes: CanvasNode[]; productNodes: CanvasNode[] };
+  syncDraftToBackend: () => Promise<boolean>;
 }
 
 const initialDrafts = loadDrafts();
@@ -127,6 +147,9 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
   draftsByStore: initialDrafts,
   selectedId: null,
   lastSavedAt: initialDefaultDraft.savedAt,
+  isLoadingDraft: false,
+  isSavingDraft: false,
+  draftError: null,
 
   setActiveStore: (store) =>
     set((state) => {
@@ -156,11 +179,14 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
         draftsByStore: updatedDrafts,
         selectedId: null,
         lastSavedAt: targetDraft.savedAt,
+        draftError: null,
       };
     }),
 
   setActivePage: (page) =>
     set((state) => (state.activePage === page ? state : { activePage: page, selectedId: null })),
+
+  clearDraftError: () => set({ draftError: null }),
 
   addComponent: (componentId, page) => {
     const definition = getComponentById(componentId);
@@ -205,6 +231,56 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
       selectedId: state.selectedId === id ? null : state.selectedId,
     })),
 
+  loadActiveStoreDraft: async () => {
+    const { activeStore } = get();
+    if (!activeStore || !getStoredMerchantToken()) return;
+    const numericId = parseNumericStoreId(activeStore.id);
+    if (numericId === null) return;
+
+    set({ isLoadingDraft: true, draftError: null });
+    try {
+      const response = await fetchDraftConfig(numericId);
+      const rawSnapshot = response.meta?.builderDraft as Partial<BuilderDraftSnapshot> | undefined;
+
+      if (rawSnapshot && typeof rawSnapshot === "object") {
+        const siteNodes = isCanvasNodeArray(rawSnapshot.siteNodes) ? rawSnapshot.siteNodes : [];
+        const productNodes = isCanvasNodeArray(rawSnapshot.productNodes)
+          ? rawSnapshot.productNodes
+          : [];
+        const savedAt = typeof rawSnapshot.savedAt === "string" ? rawSnapshot.savedAt : null;
+
+        set((state) => {
+          if (state.activeStore?.id !== activeStore.id) return { isLoadingDraft: false };
+          const nextDrafts: DraftsMap = {
+            ...state.draftsByStore,
+            [activeStore.id]: { siteNodes, productNodes, savedAt },
+          };
+          persistDrafts(nextDrafts);
+          return {
+            siteNodes,
+            productNodes,
+            draftsByStore: nextDrafts,
+            lastSavedAt: savedAt,
+            selectedId: null,
+            isLoadingDraft: false,
+            draftError: null,
+          };
+        });
+        return;
+      }
+
+      set({ isLoadingDraft: false, draftError: null });
+    } catch (error) {
+      set({
+        isLoadingDraft: false,
+        draftError: getApiErrorMessage(
+          error,
+          "Could not load draft from server. Using local copy.",
+        ),
+      });
+    }
+  },
+
   saveDraft: () => {
     const { activeStore, siteNodes, productNodes, draftsByStore } = get();
     const savedAt = new Date().toISOString();
@@ -216,5 +292,32 @@ export const useBuilderStore = create<BuilderState>((set, get) => ({
     persistDrafts(nextDrafts);
     set({ draftsByStore: nextDrafts, lastSavedAt: savedAt });
     return { siteNodes, productNodes };
+  },
+
+  syncDraftToBackend: async () => {
+    const { activeStore, siteNodes, productNodes, lastSavedAt } = get();
+    if (!activeStore || !getStoredMerchantToken()) return true;
+    const numericId = parseNumericStoreId(activeStore.id);
+    if (numericId === null) return true;
+
+    const savedAt = lastSavedAt ?? new Date().toISOString();
+    set({ isSavingDraft: true, draftError: null });
+    try {
+      await saveDraftConfig(numericId, {
+        schemaVersion: "1.0.0",
+        contentJson: buildStoreConfigContent(activeStore.name, siteNodes, productNodes, savedAt),
+      });
+      set({ isSavingDraft: false, draftError: null });
+      return true;
+    } catch (error) {
+      set({
+        isSavingDraft: false,
+        draftError: getApiErrorMessage(
+          error,
+          "Draft saved locally, but failed to sync to backend.",
+        ),
+      });
+      return false;
+    }
   },
 }));
